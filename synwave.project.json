@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "ecosystem": "SYNWAVE",
+  "name": "SYNWAVE-TEST",
+  "version": "0.0.1",
+  "role": "Simulators, test vectors and benches",
+  "stack": "Python 3.11+",
+  "technologies": [
+    "Python",
+    "Simulators",
+    "HIL"
+  ],
+  "deployment_target": "Developer workstation and CI",
+  "maturity": "scaffolding",
+  "evidence": "none",
+  "hardware_bound": false,
+  "family": "Testing",
+  "parent": "SYNWAVE-CORE",
+  "native_version": "0.0.1",
+  "build": "python -m unittest discover -s tests",
+  "notes": "Repository skeleton. Seeded simulator of the telemetry of an amplifier module with faults; tests. Nothing has run on SYNWAVE hardware."
+}
