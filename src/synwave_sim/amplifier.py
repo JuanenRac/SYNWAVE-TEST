@@ -1,6 +1,6 @@
 # =============================================================================
 # SYNWAVE - src/synwave_sim/amplifier.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Telemetry of an amplifier module, repeatable from a seed."""
