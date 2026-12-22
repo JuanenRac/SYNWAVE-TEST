@@ -64,6 +64,28 @@ It stands in for hardware that does not exist yet. A simulation never counts as 
 
 A seeded simulator of amplifier module telemetry with faults, and a model of a transmitter with three power stages, a muting link, heartbeat, interlock and temperature sensor, with latencies and faults injected on a schedule. A contract (version 1) that states observations and commands as plain data, validated on both sides, and a reference controller that follows it, so the integration scenarios need no other repository (in process or through a pipe). A test bench with a simulated transmitter: a state machine with a supervisor stepped by eight scenarios, among them the hardware RF inhibit that wins over any command, loss of telemetry, high VSWR with power fold-back and an open load that trips a fault. A safety checker runs every scenario over many seeds, and a command line lists and runs them. Parameters live in strictly read configuration files. Nothing transmits and the numbers are illustrative. Tests included.
 
+## 📸 Screenshots
+
+Real output of the commands shown, drawn as pictures by `tools/screenshots.py` (workflow `Screenshots`). Every value is simulated, not a measurement of hardware.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="The scenarios of the simulated transmitter" width="90%">
+  <br>
+  <sub>The scenarios of the simulated transmitter</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="An open load: the simulated supervisor folds the power back and trips" width="90%">
+  <br>
+  <sub>An open load: the simulated supervisor folds the power back and trips</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="Ten simulated readings, the last two without a sensor" width="90%">
+  <br>
+  <sub>Ten simulated readings, the last two without a sensor</sub>
+</p>
+
 ## 📊 Project status
 
 | Item | State |
