@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-Python-5E656E.svg" alt="Language: Python">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Version | `0.0.1` |
+| Version | `0.0.2` |
 | Reifegrad | Grundgerüst |
 | Technik | Python 3.11+ |
 | Ziel | Entwicklerrechner und CI |
@@ -63,6 +63,28 @@ Es ersetzt noch nicht vorhandene Hardware. Eine Simulation gilt nie als Nachweis
 ## 🔧 Was heute vorhanden ist
 
 Ein Seed-basierter Simulator der Telemetrie eines Endstufenmoduls mit Fehlern und ein Sendermodell mit drei Leistungsstufen, Stummschalt-Verbindung, Lebenszeichen, Verriegelung und Temperatursensor, mit Latenzen und nach Zeitplan eingespeisten Fehlern. Ein Vertrag (Version 1), der Beobachtungen und Befehle als einfache Daten beschreibt und auf beiden Seiten prüft, und ein Referenzregler, der ihn einhält, sodass die Integrationsszenarien kein weiteres Repository brauchen (im Prozess oder über eine Pipe). Ein Prüfstand mit simuliertem Sender: eine Zustandsmaschine mit Überwacher, durchlaufen von acht Szenarien, darunter die Hardware-HF-Sperre, die jedem Befehl vorgeht, Telemetrieverlust, hohes VSWR mit Leistungsrücknahme und eine offene Last, die einen Fehler auslöst. Ein Sicherheitsprüfer lässt jedes Szenario über viele Seeds laufen, und eine Kommandozeile listet und startet sie. Die Parameter stehen in streng gelesenen Konfigurationsdateien. Nichts sendet, die Zahlen sind beispielhaft. Mit Tests.
+
+## 📸 Bildschirmfotos
+
+Echte Ausgabe der gezeigten Befehle, als Bild gezeichnet von `tools/screenshots.py` (Workflow `Screenshots`). Alle Werte sind simuliert, keine Messungen an Hardware.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="Die Szenarien des simulierten Senders" width="90%">
+  <br>
+  <sub>Die Szenarien des simulierten Senders</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="Offene Last: die simulierte Überwachung regelt die Leistung zurück und löst aus" width="90%">
+  <br>
+  <sub>Offene Last: die simulierte Überwachung regelt die Leistung zurück und löst aus</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="Zehn simulierte Messwerte, die letzten zwei ohne Sensor" width="90%">
+  <br>
+  <sub>Zehn simulierte Messwerte, die letzten zwei ohne Sensor</sub>
+</p>
 
 ## 📊 Projektstatus
 

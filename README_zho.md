@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-Python-5E656E.svg" alt="Language: Python">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| 版本 | `0.0.1` |
+| 版本 | `0.0.2` |
 | 成熟度 | 框架阶段 |
 | 技术栈 | Python 3.11+ |
 | 目标环境 | 开发工作站与 CI |
@@ -63,6 +63,28 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 ## 🔧 当前内容
 
 除了带随机种子、可注入故障的功放模块遥测模拟器，还有一个发射机模型：三个功率级、静音链路、心跳、联锁和温度传感器，延迟和故障按计划注入。契约（版本 1）把观测值和命令表示为简单数据并在两端校验，参考控制器遵循该契约，因此集成场景无需任何其他仓库（进程内或通过管道运行）。测试台带模拟发射机：带监督器的状态机由八个场景驱动，包括优先于任何命令的硬件射频抑制、遥测丢失、高驻波比下的功率回退，以及触发故障的开路负载。安全检查器用大量种子验证每个场景，命令行可列出并运行这些场景。参数保存在严格读取的配置文件中。不会发射任何信号，数值仅作示意。附带测试。
+
+## 📸 屏幕截图
+
+所示命令的真实输出，由 `tools/screenshots.py`（工作流 `Screenshots`）绘制成图片。所有数值均为模拟值，并非硬件测量结果。
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="模拟发射机的场景" width="90%">
+  <br>
+  <sub>模拟发射机的场景</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="负载开路：模拟监控器先降功率再跳闸" width="90%">
+  <br>
+  <sub>负载开路：模拟监控器先降功率再跳闸</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="十个模拟读数，最后两个无传感器数据" width="90%">
+  <br>
+  <sub>十个模拟读数，最后两个无传感器数据</sub>
+</p>
 
 ## 📊 项目状态
 

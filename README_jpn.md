@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-Python-5E656E.svg" alt="Language: Python">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| バージョン | `0.0.1` |
+| バージョン | `0.0.2` |
 | 成熟度 | 骨組み |
 | 技術構成 | Python 3.11+ |
 | 対象 | 開発用コンピューターと CI |
@@ -63,6 +63,28 @@ SYNWAVE は、外部増幅器向けの小信号 RF 出力を持つデジタル F
 ## 🔧 現時点の内容
 
 故障を含む増幅モジュールのテレメトリを再現するシード付きシミュレーターに加え、3段の電力ステージ、消音リンク、ハートビート、インターロック、温度センサーを備え、レイテンシと予定に沿って注入される故障を扱う送信機モデルがあります。観測値とコマンドを単純なデータとして定め双方で検証するコントラクト（バージョン1）と、それに従うリファレンスコントローラーにより、統合シナリオは他のリポジトリなしで（プロセス内またはパイプ経由で）動きます。模擬送信機の試験ベンチでは、監視付きの状態機械を8つのシナリオで動かし、あらゆる命令に優先するハードウェアの RF インヒビット、テレメトリ喪失、高 VSWR による出力絞り込み、開放負荷による故障トリップなどを含みます。安全チェッカーが各シナリオを多数のシードで検証し、コマンドラインから一覧表示と実行ができます。パラメーターは厳格に読み込まれる設定ファイルにあります。何も送信せず、数値は例示です。テスト付きです。
+
+## 📸 スクリーンショット
+
+表示されているコマンドの実際の出力を `tools/screenshots.py`（ワークフロー `Screenshots`）が画像にしたものです。値はすべてシミュレーションであり、ハードウェアの測定値ではありません。
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="シミュレート送信機のシナリオ" width="90%">
+  <br>
+  <sub>シミュレート送信機のシナリオ</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="開放負荷：模擬監視が出力を絞り、トリップする" width="90%">
+  <br>
+  <sub>開放負荷：模擬監視が出力を絞り、トリップする</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="10 件の模擬読み取り値（最後の 2 件はセンサーなし）" width="90%">
+  <br>
+  <sub>10 件の模擬読み取り値（最後の 2 件はセンサーなし）</sub>
+</p>
 
 ## 📊 プロジェクトの状況
 

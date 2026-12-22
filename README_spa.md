@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-Python-5E656E.svg" alt="Language: Python">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versión | `0.0.1` |
+| Versión | `0.0.2` |
 | Madurez | Esqueleto |
 | Tecnología | Python 3.11+ |
 | Destino | Equipo de desarrollo y CI |
@@ -63,6 +63,28 @@ Sustituye al hardware que todavía no existe. Una simulación nunca cuenta como 
 ## 🔧 Qué hay hoy
 
 Un simulador con semilla de la telemetría de un módulo de potencia, con fallos, y un modelo de transmisor con tres etapas de potencia, enlace de silenciado, latido, enclavamiento y sensor de temperatura, con latencias y fallos inyectados según un calendario. Un contrato (versión 1) que expresa observaciones y órdenes como datos simples, validados en ambos lados, y un controlador de referencia que lo cumple, de modo que los escenarios de integración no necesitan ningún otro repositorio (en proceso o por una tubería). Un banco de pruebas con un transmisor simulado: una máquina de estados con supervisor recorrida por ocho escenarios, entre ellos la inhibición de RF por hardware que gana a cualquier orden, la pérdida de telemetría, la ROE alta con reducción de potencia y una carga abierta que provoca un fallo. Un comprobador de seguridad pasa cada escenario con muchas semillas y una línea de comandos los lista y ejecuta. Los parámetros están en ficheros de configuración de lectura estricta. Nada transmite y las cifras son ilustrativas. Con pruebas.
+
+## 📸 Capturas de pantalla
+
+Salida real de los comandos que se ven, dibujada como imagen por `tools/screenshots.py` (workflow `Screenshots`). Todos los valores son simulados, no medidas de hardware.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="Los escenarios del transmisor simulado" width="90%">
+  <br>
+  <sub>Los escenarios del transmisor simulado</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="Carga abierta: el supervisor simulado reduce la potencia y salta" width="90%">
+  <br>
+  <sub>Carga abierta: el supervisor simulado reduce la potencia y salta</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="Diez lecturas simuladas, las dos últimas sin sensor" width="90%">
+  <br>
+  <sub>Diez lecturas simuladas, las dos últimas sin sensor</sub>
+</p>
 
 ## 📊 Estado del proyecto
 

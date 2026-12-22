@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-Python-5E656E.svg" alt="Language: Python">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versão | `0.0.1` |
+| Versão | `0.0.2` |
 | Maturidade | Esqueleto |
 | Tecnologia | Python 3.11+ |
 | Destino | Computador de desenvolvimento e CI |
@@ -63,6 +63,28 @@ Substitui o hardware que ainda não existe. Uma simulação nunca conta como pro
 ## 🔧 O que existe hoje
 
 Um simulador com semente da telemetria de um módulo de potência, com falhas, e um modelo de emissor com três andares de potência, ligação de silenciamento, sinal de vida, interbloqueio e sensor de temperatura, com latências e falhas injetadas segundo um calendário. Um contrato (versão 1) que exprime observações e comandos como dados simples, validados nos dois lados, e um controlador de referência que o cumpre, de modo que os cenários de integração não precisam de nenhum outro repositório (no processo ou por um encadeamento). Uma bancada de ensaio com um emissor simulado: uma máquina de estados com supervisor percorrida por oito cenários, entre eles a inibição de RF por hardware que prevalece sobre qualquer comando, a perda de telemetria, a ROE alta com redução de potência e uma carga aberta que provoca uma falha. Um verificador de segurança passa cada cenário por muitas sementes, e uma linha de comandos lista-os e executa-os. Os parâmetros estão em ficheiros de configuração lidos de forma estrita. Nada emite e os números são ilustrativos. Com testes.
+
+## 📸 Capturas de ecrã
+
+Saída real dos comandos apresentados, desenhada como imagem por `tools/screenshots.py` (workflow `Screenshots`). Todos os valores são simulados, não são medições de hardware.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="Os cenários do emissor simulado" width="90%">
+  <br>
+  <sub>Os cenários do emissor simulado</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="Carga aberta: o supervisor simulado reduz a potência e dispara" width="90%">
+  <br>
+  <sub>Carga aberta: o supervisor simulado reduz a potência e dispara</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="Dez leituras simuladas, as duas últimas sem sensor" width="90%">
+  <br>
+  <sub>Dez leituras simuladas, as duas últimas sem sensor</sub>
+</p>
 
 ## 📊 Estado do projeto
 
