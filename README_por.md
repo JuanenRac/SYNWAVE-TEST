@@ -62,7 +62,7 @@ Substitui o hardware que ainda não existe. Uma simulação nunca conta como pro
 
 ## 🔧 O que existe hoje
 
-Um simulador com semente da telemetria de um módulo de potência, com falhas, e os seus testes. Os números são ilustrativos.
+Um simulador com semente da telemetria de um módulo de potência, com falhas, e uma bancada de ensaio com um emissor simulado: uma máquina de estados com supervisor percorrida por oito cenários, entre eles a inibição de RF por hardware que prevalece sobre qualquer comando, a perda de telemetria, a ROE alta com redução de potência e uma carga aberta que provoca uma falha. Um verificador de segurança passa cada cenário por muitas sementes, e uma linha de comandos lista-os e executa-os. Os parâmetros estão num ficheiro de configuração. Nada emite e os números são ilustrativos. Com testes.
 
 ## 📊 Estado do projeto
 

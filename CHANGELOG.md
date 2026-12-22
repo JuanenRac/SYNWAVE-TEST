@@ -19,6 +19,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- READMEs regenerated from the shared source.
 - The amplifier telemetry now comes from the transmitter model (a first-order heating curve with seeded noise) instead of a random walk.
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
