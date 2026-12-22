@@ -1,0 +1,13 @@
+{
+  "nominal_power_w": 50.0,
+  "nominal_vswr": 1.1,
+  "vswr_noise": 0.01,
+  "power_noise_w": 0.2,
+  "foldback_vswr": 2.0,
+  "foldback_release_vswr": 1.8,
+  "foldback_factor": 0.5,
+  "trip_vswr": 3.0,
+  "reset_max_vswr": 1.5,
+  "telemetry_timeout_steps": 3,
+  "telemetry_recovery_steps": 2
+}
