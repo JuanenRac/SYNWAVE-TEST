@@ -8,15 +8,6 @@ Flow: Scenarios (seeded) -> SYNWAVE-TEST (simulators) -> Components under test (
 
 ## Today
 
-A seeded model of a transmitter (three power stages, the link that mutes the RF, a heartbeat, an interlock and a temperature sensor) with latencies and faults injected on a schedule, a contract that a supervisor must follow, a reference controller, and scenarios that run them together. The numbers are illustrative.
-
-- `transmitter.py` is the model. Stages switch after a latency, commands arrive late, the sensor reports an older, noisy reading, and a stage switched out of order is counted. Faults: lost telemetry, open interlock, sensor dropout, stuck or out-of-range sensor, cooling failure, dropped commands and stages that fail to start.
-- `transmitter.json` holds every tuned number (model and controller); `config.py` reads it strictly.
-- `contract.py` defines what crosses the boundary: plain observations and commands, validated on both sides. `harness.py` runs a controller against the model and can drive an external program through one JSON object per line. See [CONTRACT.md](CONTRACT.md).
-- `reference_controller.py` follows the contract and stands in for the supervisor of another repository, so nothing here depends on it and it depends on nothing here.
-- `bench.py` is a separate, complementary bench: arm and transmit commands, the hardware inhibit, loss of telemetry and high VSWR with fold-back, stepped by scenarios. The model above covers the sequencing of the power stages and the supervisor contract; the two share no state.
-- `amplifier.py` keeps the telemetry stream of a radiating module, now taken from the model.
-
-Scenarios: start and stop order, RF inhibit with hysteresis, interlock while running and while starting, lost and briefly interrupted telemetry, sensor dropout, stuck and out-of-range readings, cooling failure, start retries and their limit, slow stages, slow or dropped commands, repeatability from a seed, and the same run through a pipe. A simulation is not proof of RF behaviour, and nothing here has run on hardware.
+A seeded simulator of amplifier module telemetry with faults, and a test bench with a simulated transmitter: a state machine with a supervisor stepped by eight scenarios, among them the hardware RF inhibit that wins over any command, loss of telemetry, high VSWR with power fold-back and an open load that trips a fault. A safety checker runs every scenario over many seeds, and a command line lists and runs them. Parameters live in a configuration file. Nothing transmits and the numbers are illustrative. Tests included.
 
 ![Architecture](../images/architecture.svg)

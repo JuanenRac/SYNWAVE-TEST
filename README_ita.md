@@ -62,7 +62,7 @@ Sostituisce l'hardware che non esiste ancora. Una simulazione non vale mai come 
 
 ## 🔧 Cosa c'è oggi
 
-Un simulatore con seme della telemetria di un modulo di potenza, con guasti, e i test. I numeri sono illustrativi.
+Un simulatore con seme della telemetria di un modulo di potenza, con guasti, e un banco di prova con un trasmettitore simulato: una macchina a stati con supervisore percorsa da otto scenari, tra cui l'inibizione RF hardware che prevale su qualsiasi comando, la perdita di telemetria, un ROS alto con riduzione di potenza e un carico aperto che provoca un guasto. Un verificatore di sicurezza fa passare ogni scenario su molti semi, e una riga di comando li elenca ed esegue. I parametri sono in un file di configurazione. Nulla trasmette e i numeri sono illustrativi. Con test.
 
 ## 📊 Stato del progetto
 
