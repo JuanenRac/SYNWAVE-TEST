@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
-- The reference controller no longer unmutes the RF by itself. After an automatic inhibit (high temperature, a reading in doubt, a short heartbeat gap or an unmute lost on the way) it goes back to `ready` and stays muted until a new `on_air` request, which is accepted only with a live heartbeat and the temperature at or below the release limit; a lost mute is repeated. The contract document says so. Regression tests in `tests/test_integration_control.py`, in simulation only.
+- The reference controller no longer unmutes the RF by itself. After an automatic inhibit (high temperature, a reading in doubt, a short heartbeat gap or an unmute lost on the way) it goes back to `ready` and stays muted until a new `on_air` request, which is accepted only with a live heartbeat and the temperature at or below the release limit; a lost mute is repeated. After a mute or a trip for temperature the release limit also holds across a stop and a new start. The contract document says so. Regression tests in `tests/test_integration_control.py`, in simulation only.
 
 ### Added
 

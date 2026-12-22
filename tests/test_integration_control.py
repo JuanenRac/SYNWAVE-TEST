@@ -115,6 +115,20 @@ class RfInhibitTest(unittest.TestCase):
         self.assertGreaterEqual(bench.run_until(lambda: bench.controller.status()["inhibit_count"] == 2, 200), 0)
         self.assertLess(bench.model.true_temperature_c, bench.controller_config.temp_trip_c)
 
+    def test_a_stop_and_a_new_start_do_not_forget_a_thermal_mute(self):
+        # A low release limit: the PA is still above it after the restart.
+        bench = Bench(controller_overrides={"temp_release_c": 35.0})
+        self.assertTrue(bench.go_on_air())
+        self.assertGreaterEqual(bench.run_until(lambda: bench.controller.status()["inhibited"], 200), 0)
+        self.assertTrue(bench.controller.request("stop"))
+        self.assertGreaterEqual(bench.until_state("off"), 0)
+        self.assertTrue(bench.bring_up())
+        temperature = bench.observation["temperature_c"]
+        self.assertGreater(temperature, bench.controller_config.temp_release_c)
+        self.assertLess(temperature, bench.controller_config.temp_inhibit_c)
+        self.assertFalse(bench.controller.request("on_air"))
+        self.assertFalse(bench.model.rf_active())
+
     def test_an_unmute_lost_in_transit_leaves_the_rf_off_until_asked_again(self):
         bench = Bench()
         self.assertTrue(bench.bring_up())

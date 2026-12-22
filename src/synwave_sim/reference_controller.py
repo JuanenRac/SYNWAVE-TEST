@@ -26,6 +26,7 @@ class ReferenceController:
         self.state = "off"
         self.fault = "none"
         self.inhibited = False
+        self._overheated = False  # only an accepted on_air request clears it
         self.retries = 0
         self.inhibit_count = 0
         self._outbox: list[dict[str, Any]] = []
@@ -58,11 +59,12 @@ class ReferenceController:
             self.state, self._index, self._attempts, self.retries, self._phase = "starting", 0, 0, 0, "command"
             return True
         if name == "on_air":
-            # After an automatic inhibit the reading also has to be back at the release limit (hysteresis).
+            # After an automatic inhibit the reading also has to be back at the release limit (hysteresis). After a mute or a
+            # trip for temperature that limit holds even across a stop, a new start or a cleared fault.
             if (self.state != "ready" or self._silent > 0 or not self._usable or self._temperature >= self.config.temp_inhibit_c
-                    or (self.inhibited and self._temperature > self.config.temp_release_c)):
+                    or ((self.inhibited or self._overheated) and self._temperature > self.config.temp_release_c)):
                 return False
-            self.inhibited = False
+            self.inhibited = self._overheated = False
             self._outbox.append({"cmd": "unmute"})
             self._grace = self.config.command_wait_ticks + 1
             self.state = "on_air"
@@ -133,6 +135,7 @@ class ReferenceController:
         elif pa_on and (self._bad >= config.sensor_stale_ticks or self._same >= config.sensor_stuck_ticks):
             self._raise("sensor_fault", True)
         elif pa_on and self._usable and self._temperature >= config.temp_trip_c:
+            self._overheated = True
             self._raise("over_temperature", True)
         else:
             return False
@@ -207,6 +210,7 @@ class ReferenceController:
         self._grace = max(0, self._grace - 1)
         if not self._usable or hot or muted_by_others:
             self.inhibited = True
+            self._overheated = self._overheated or hot
             self.inhibit_count += 1
             self._commands.append({"cmd": "mute"})
             self.state = "ready"
