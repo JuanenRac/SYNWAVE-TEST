@@ -5,4 +5,4 @@
 # =============================================================================
 """Simulators of SYNWAVE. The figures are illustrative, not a model of a real amplifier."""
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
