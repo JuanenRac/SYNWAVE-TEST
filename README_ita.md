@@ -64,6 +64,28 @@ Sostituisce l'hardware che non esiste ancora. Una simulazione non vale mai come 
 
 Un simulatore con seme della telemetria di un modulo di potenza, con guasti, e un modello di trasmettitore con tre stadi di potenza, collegamento di silenziamento, battito, interblocco e sensore di temperatura, con latenze e guasti iniettati secondo un calendario. Un contratto (versione 1) che esprime osservazioni e comandi come dati semplici, validati su entrambi i lati, e un controllore di riferimento che lo rispetta, così gli scenari di integrazione non richiedono nessun altro repository (nel processo o tramite una pipe). Un banco di prova con un trasmettitore simulato: una macchina a stati con supervisore percorsa da otto scenari, tra cui l'inibizione RF hardware che prevale su qualsiasi comando, la perdita di telemetria, un ROS alto con riduzione di potenza e un carico aperto che provoca un guasto. Un verificatore di sicurezza fa passare ogni scenario su molti semi, e una riga di comando li elenca ed esegue. I parametri sono in file di configurazione letti in modo rigoroso. Nulla trasmette e i numeri sono illustrativi. Con test.
 
+## 📸 Schermate
+
+Output reale dei comandi mostrati, disegnato come immagine da `tools/screenshots.py` (workflow `Screenshots`). Tutti i valori sono simulati, non misure su hardware.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="Gli scenari del trasmettitore simulato" width="90%">
+  <br>
+  <sub>Gli scenari del trasmettitore simulato</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/high-vswr-trip.png" alt="Carico aperto: il supervisore simulato riduce la potenza e interviene" width="90%">
+  <br>
+  <sub>Carico aperto: il supervisore simulato riduce la potenza e interviene</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/readings.png" alt="Dieci letture simulate, le ultime due senza sensore" width="90%">
+  <br>
+  <sub>Dieci letture simulate, le ultime due senza sensore</sub>
+</p>
+
 ## 📊 Stato del progetto
 
 | Voce | Stato |
