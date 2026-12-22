@@ -29,6 +29,8 @@ A stage may only be on while every lower stage is on (`psu` below `exciter` belo
 
 A supervisor offers `step(observation) -> commands`, `request(name) -> bool` with `start`, `on_air`, `stop` and `clear_fault`, and `status() -> {"state", "fault", ...}`. States: `off`, `starting`, `ready`, `on_air`, `shutting_down`, `faulted`. Faults: `none`, `interlock`, `telemetry_lost`, `sensor_fault`, `over_temperature`, `stage_failure`.
 
+A supervisor never asks for the RF on its own. After an inhibit (high temperature, a reading in doubt or a mute made by the link) it goes back to `ready`, muted, and only a new `on_air` request may send `unmute`. After a mute or a trip for temperature, that request is refused until the reading is back at the release limit, even after a `stop`, a new `start` or `clear_fault`.
+
 Over a pipe each call is one line of JSON and one line back: `{"op": "step", "observation": {...}}` answers `{"commands": [...]}`; `{"op": "request", "name": "start"}` answers `{"ok": true}`; `{"op": "status"}` answers `{"status": {...}}`. The reference controller serves this with `python -m synwave_sim.reference_controller`.
 
 Every observation and every command the harness handles is validated against this contract, so a supervisor that breaks it fails the scenario at once.
