@@ -30,6 +30,10 @@ All notable changes to this project are documented here.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
 - The workflows use the newer pinned versions of the actions they call.
 
+### Known limitations
+
+- The reference controller (`src/synwave_sim/reference_controller.py`) removes a mute on its own, with no new request from the operator: while on air, after a heartbeat gap shorter than the telemetry timeout, after a brief unusable temperature reading or after a temperature inhibit, it asks to unmute as soon as the temperature reading is usable and at or below the release limit.
+
 ## [0.0.1]
 
 - Repository skeleton: Seeded simulator of the telemetry of an amplifier module with faults; tests.
