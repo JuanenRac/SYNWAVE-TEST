@@ -62,7 +62,7 @@ Sustituye al hardware que todavía no existe. Una simulación nunca cuenta como 
 
 ## 🔧 Qué hay hoy
 
-Un simulador con semilla de la telemetría de un módulo de potencia, con fallos, y sus pruebas. Las cifras son ilustrativas.
+Un simulador con semilla de la telemetría de un módulo de potencia, con fallos, y un banco de pruebas con un transmisor simulado: una máquina de estados con supervisor recorrida por ocho escenarios, entre ellos la inhibición de RF por hardware que gana a cualquier orden, la pérdida de telemetría, la ROE alta con reducción de potencia y una carga abierta que provoca un fallo. Un comprobador de seguridad pasa cada escenario con muchas semillas y una línea de comandos los lista y ejecuta. Los parámetros están en un fichero de configuración. Nada transmite y las cifras son ilustrativas. Con pruebas.
 
 ## 📊 Estado del proyecto
 

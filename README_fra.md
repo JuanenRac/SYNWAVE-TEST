@@ -62,7 +62,7 @@ Il remplace le matériel qui n'existe pas encore. Une simulation ne constitue ja
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un simulateur à graine de la télémétrie d'un module de puissance, avec défauts, et ses tests. Les chiffres sont illustratifs.
+Un simulateur à graine de la télémétrie d'un module de puissance, avec défauts, et un banc d'essai avec un émetteur simulé : une machine à états avec superviseur parcourue par huit scénarios, dont l'inhibition RF matérielle qui l'emporte sur toute commande, la perte de télémétrie, un ROS élevé avec réduction de puissance et une charge ouverte qui déclenche un défaut. Un vérificateur de sécurité fait passer chaque scénario sur de nombreuses graines, et une ligne de commande les liste et les exécute. Les paramètres sont dans un fichier de configuration. Rien n'émet et les chiffres sont illustratifs. Avec des tests.
 
 ## 📊 État du projet
 

@@ -62,7 +62,7 @@ It stands in for hardware that does not exist yet. A simulation never counts as 
 
 ## 🔧 What is here today
 
-A seeded simulator of amplifier module telemetry with faults, and tests. The numbers are illustrative.
+A seeded simulator of amplifier module telemetry with faults, and a test bench with a simulated transmitter: a state machine with a supervisor stepped by eight scenarios, among them the hardware RF inhibit that wins over any command, loss of telemetry, high VSWR with power fold-back and an open load that trips a fault. A safety checker runs every scenario over many seeds, and a command line lists and runs them. Parameters live in a configuration file. Nothing transmits and the numbers are illustrative. Tests included.
 
 ## 📊 Project status
 
