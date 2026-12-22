@@ -10,6 +10,7 @@ other side, for instance behind a pipe, and nothing in this package imports it. 
 """
 from __future__ import annotations
 
+import math
 from typing import Any, Protocol
 
 CONTRACT_VERSION = 1
@@ -48,8 +49,8 @@ def validate_observation(observation: Any) -> None:
         if not isinstance(observation[key], bool):
             raise ContractError(f"{key} must be a boolean")
     value = observation["temperature_c"]
-    if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool)):
-        raise ContractError("temperature_c must be a number or null")
+    if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value)):
+        raise ContractError("temperature_c must be a finite number or null")
     stages = observation["stages"]
     if not isinstance(stages, dict) or set(stages) != set(STAGES):
         raise ContractError(f"stages must hold exactly {list(STAGES)}")

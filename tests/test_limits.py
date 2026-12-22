@@ -94,6 +94,23 @@ class ConfigLimitsTest(unittest.TestCase):
         self.assertEqual(load_config(self.write("{}\n\n"))[0], load_config()[0].__class__())
         self.assertEqual(load_config(self.write(json.dumps({"model": {"seed": 5}}) + "\n"))[0].seed, 5)
 
+    def test_a_float_that_is_not_finite_is_refused(self):
+        nan, inf = float("nan"), float("inf")
+        ninf = -inf
+        for section, name in ("model", "sensor_noise_c"), ("model", "rise_idle_c"), ("model", "ambient_c"):
+            for bad in (nan, inf, ninf):
+                with self.subTest(name=name, bad=bad), self.assertRaises(ConfigError):
+                    load_config(**{section: {name: bad}})
+        with self.assertRaises(ConfigError):
+            load_config(controller={"sensor_max_c": inf})
+        with self.assertRaises(ConfigError):
+            load_config(self.write('{"model": {"sensor_noise_c": NaN}}'))
+
+    def test_a_section_that_is_not_an_object_is_a_config_error(self):
+        for text in ('{"model": []}', '{"controller": null}', '{"model": 3}'):
+            with self.subTest(text=text), self.assertRaises(ConfigError):
+                load_config(self.write(text))
+
     def test_overrides_win_over_the_file(self):
         path = self.write(json.dumps({"model": {"seed": 5}}))
         self.assertEqual(load_config(path, model={"seed": 9})[0].seed, 9)
@@ -104,6 +121,11 @@ class ContractLimitsTest(unittest.TestCase):
         validate_observation(observation())
         validate_observation(observation(temperature_c=None))
         validate_observation(observation(temperature_c=-40))
+
+    def test_a_temperature_that_is_not_finite_is_refused(self):
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(bad=bad), self.assertRaises(ContractError):
+                validate_observation(observation(temperature_c=bad))
 
     def test_what_is_not_an_object_is_refused(self):
         for bad in (None, [], "x", 3, True):
