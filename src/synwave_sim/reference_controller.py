@@ -3,8 +3,8 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""A reference controller that follows the contract: it starts and stops the stages in a configured order and keeps the
-RF muted when something it relies on is in doubt. It stands in for the real supervisor so the scenarios of this
+"""A reference controller that follows the contract: it starts and stops the stages in a configured order, keeps the
+RF muted when something it relies on is in doubt and never asks for the RF again without a new ``on_air`` request. It stands in for the real supervisor so the scenarios of this
 repository need no other repository.
 
 `python -m synwave_sim.reference_controller [config.json]` serves the contract over standard input and output, one JSON
@@ -58,8 +58,11 @@ class ReferenceController:
             self.state, self._index, self._attempts, self.retries, self._phase = "starting", 0, 0, 0, "command"
             return True
         if name == "on_air":
-            if self.state != "ready" or not self._usable or self._temperature >= self.config.temp_inhibit_c:
+            # After an automatic inhibit the reading also has to be back at the release limit (hysteresis).
+            if (self.state != "ready" or self._silent > 0 or not self._usable or self._temperature >= self.config.temp_inhibit_c
+                    or (self.inhibited and self._temperature > self.config.temp_release_c)):
                 return False
+            self.inhibited = False
             self._outbox.append({"cmd": "unmute"})
             self._grace = self.config.command_wait_ticks + 1
             self.state = "on_air"
@@ -99,6 +102,9 @@ class ReferenceController:
                     self._advance_start(observation)
                 elif self.state == "on_air":
                     self._manage_inhibit(observation)
+                elif not observation["muted"]:
+                    # Ready means silent: a mute lost in transit is repeated.
+                    self._commands.append({"cmd": "mute"})
         elif self.state == "shutting_down":
             self._advance_shutdown(observation)
         return commands
@@ -195,19 +201,15 @@ class ReferenceController:
                 self._phase = "command"
 
     def _manage_inhibit(self, observation: dict[str, Any]) -> None:
-        config = self.config
-        hot = self._usable and self._temperature >= config.temp_inhibit_c
+        hot = self._usable and self._temperature >= self.config.temp_inhibit_c
+        # While the unmute of the operator's request is still on its way, a muted reading is expected.
         muted_by_others = observation["muted"] and self._grace <= 0
         self._grace = max(0, self._grace - 1)
-        if not self.inhibited:
-            if not self._usable or hot or muted_by_others:
-                self.inhibited = True
-                self.inhibit_count += 1
-                self._commands.append({"cmd": "mute"})
-        elif self._usable and self._temperature <= config.temp_release_c:
-            self.inhibited = False
-            self._commands.append({"cmd": "unmute"})
-            self._grace = config.command_wait_ticks + 1
+        if not self._usable or hot or muted_by_others:
+            self.inhibited = True
+            self.inhibit_count += 1
+            self._commands.append({"cmd": "mute"})
+            self.state = "ready"
 
 
 def serve(controller: ReferenceController, source, sink) -> None:

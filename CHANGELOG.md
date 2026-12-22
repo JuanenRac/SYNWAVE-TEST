@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The reference controller no longer unmutes the RF by itself. After an automatic inhibit (high temperature, a reading in doubt, a short heartbeat gap or an unmute lost on the way) it goes back to `ready` and stays muted until a new `on_air` request, which is accepted only with a live heartbeat and the temperature at or below the release limit; a lost mute is repeated. The contract document says so. Regression tests in `tests/test_integration_control.py`, in simulation only.
+
 ### Added
 
 - Manual package build (`package-build.yml`, started by hand): the Python wheel and source archive, with `SHA256SUMS` and a build-provenance attestation. The files are not signed and no release is published by it.
@@ -29,10 +33,6 @@ All notable changes to this project are documented here.
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
 - The workflows use the newer pinned versions of the actions they call.
-
-### Known limitations
-
-- The reference controller (`src/synwave_sim/reference_controller.py`) removes a mute on its own, with no new request from the operator: while on air, after a heartbeat gap shorter than the telemetry timeout, after a brief unusable temperature reading or after a temperature inhibit, it asks to unmute as soon as the temperature reading is usable and at or below the release limit.
 
 ## [0.0.1]
 

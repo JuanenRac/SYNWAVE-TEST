@@ -94,27 +94,48 @@ class StartAndStopTest(unittest.TestCase):
 
 
 class RfInhibitTest(unittest.TestCase):
-    def test_high_temperature_inhibits_the_rf_and_releases_with_hysteresis(self):
+    def test_high_temperature_mutes_and_the_rf_stays_off_until_asked_again(self):
         bench = Bench()
         self.assertTrue(bench.go_on_air())
-        highest = 0.0
+        self.assertGreaterEqual(bench.run_until(lambda: bench.controller.status()["inhibited"], 200), 0)
+        self.assertEqual(bench.state, "ready")
+        # Still above the release limit: asking is refused (hysteresis).
+        limit = bench.controller_config.temp_inhibit_c - 1.0
+        self.assertGreaterEqual(bench.run_until(lambda: (bench.observation["temperature_c"] or limit) < limit, 100), 0)
+        self.assertFalse(bench.controller.request("on_air"))
+        # Cold again, and for as long as nobody asks, the RF stays off.
         for _ in range(400):
             bench.run(1)
-            highest = max(highest, bench.model.true_temperature_c)
-        self.assertLess(highest, bench.controller_config.temp_trip_c)
-        self.assertGreater(highest, bench.controller_config.temp_inhibit_c - 1.0)
-        self.assertGreaterEqual(bench.controller.status()["inhibit_count"], 5)
+            self.assertFalse(bench.model.rf_active())
+        self.assertEqual(bench.controller.status()["inhibit_count"], 1)
         self.assertEqual(bench.fault, "none")
-        self.assertEqual(bench.state, "on_air")
-        self.assertGreaterEqual(bench.model.count_of("rf muted"), 5)
+        self.assertTrue(bench.controller.request("on_air"))
+        self.assertFalse(bench.controller.status()["inhibited"])
+        self.assertGreaterEqual(bench.run_until(bench.model.rf_active, 20), 0)
+        self.assertGreaterEqual(bench.run_until(lambda: bench.controller.status()["inhibit_count"] == 2, 200), 0)
+        self.assertLess(bench.model.true_temperature_c, bench.controller_config.temp_trip_c)
 
-    def test_an_unmute_lost_in_transit_is_asked_again(self):
+    def test_an_unmute_lost_in_transit_leaves_the_rf_off_until_asked_again(self):
         bench = Bench()
         self.assertTrue(bench.bring_up())
         bench.inject("command_drop", duration=2)
         self.assertTrue(bench.controller.request("on_air"))
-        self.assertGreaterEqual(bench.run_until(bench.model.rf_active, 40), 0)
+        self.assertEqual(bench.run_until(bench.model.rf_active, 40), -1)
+        self.assertEqual(bench.state, "ready")
         self.assertEqual(bench.fault, "none")
+        self.assertGreaterEqual(bench.model.count_of("command dropped"), 1)
+        self.assertTrue(bench.controller.request("on_air"))
+        self.assertGreaterEqual(bench.run_until(bench.model.rf_active, 20), 0)
+
+    def test_a_mute_lost_in_transit_is_repeated(self):
+        bench = Bench()
+        self.assertTrue(bench.go_on_air())
+        bench.run(10)
+        bench.inject("sensor_dropout", duration=2)
+        bench.inject("command_drop", duration=2)
+        bench.run(20)
+        self.assertFalse(bench.model.rf_active())
+        self.assertEqual(bench.state, "ready")
         self.assertGreaterEqual(bench.model.count_of("command dropped"), 1)
 
 
@@ -179,7 +200,9 @@ class TelemetryTest(unittest.TestCase):
         bench.inject("telemetry_loss", duration=2)
         bench.run(2)
         self.assertFalse(bench.model.rf_active())
-        self.assertEqual(bench.state, "on_air")
+        self.assertEqual(bench.run_until(bench.model.rf_active, 20), -1)
+        self.assertEqual(bench.state, "ready")
+        self.assertTrue(bench.controller.request("on_air"))
         self.assertGreaterEqual(bench.run_until(bench.model.rf_active, 20), 0)
         self.assertEqual(bench.fault, "none")
 
@@ -203,8 +226,10 @@ class SensorTest(unittest.TestCase):
         bench.run(2)
         self.assertFalse(bench.model.rf_active())
         self.assertEqual(bench.fault, "none")
+        self.assertEqual(bench.run_until(bench.model.rf_active, 20), -1)
+        self.assertEqual(bench.state, "ready")
+        self.assertTrue(bench.controller.request("on_air"))
         self.assertGreaterEqual(bench.run_until(bench.model.rf_active, 20), 0)
-        self.assertEqual(bench.state, "on_air")
 
     def test_a_long_dropout_is_a_fault_and_stops_in_order(self):
         bench = Bench()
