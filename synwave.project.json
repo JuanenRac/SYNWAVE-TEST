@@ -12,7 +12,7 @@
   ],
   "deployment_target": "Developer workstation and CI",
   "maturity": "scaffolding",
-  "evidence": "none",
+  "evidence": "simulator",
   "hardware_bound": false,
   "family": "Testing",
   "parent": "SYNWAVE-CORE",
