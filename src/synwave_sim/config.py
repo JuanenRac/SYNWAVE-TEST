@@ -10,6 +10,7 @@ The file is strict: an unknown key, a value of the wrong type or limits that con
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
@@ -81,8 +82,8 @@ def _build(cls: type, values: dict[str, Any], section: str):
                 raise ConfigError(f"{section}.{name} must be an integer of at least {_MINIMUM.get(name, 0)}")
             cleaned[name] = value
         else:
-            if not isinstance(value, (int, float)):
-                raise ConfigError(f"{section}.{name} must be a number")
+            if not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ConfigError(f"{section}.{name} must be a finite number")
             cleaned[name] = float(value)
     return replace(cls(), **cleaned)
 
@@ -107,6 +108,9 @@ def load_config(path: Path | str | None = None, model: dict[str, Any] | None = N
         raise ConfigError(f"cannot read the configuration: {error}") from error
     if not isinstance(raw, dict) or set(raw) - {"model", "controller"}:
         raise ConfigError("the file holds only the sections model and controller")
+    for section in ("model", "controller"):
+        if section in raw and not isinstance(raw[section], dict):
+            raise ConfigError(f"{section} must be an object")
     model_values = {**raw.get("model", {}), **(model or {})}
     controller_values = {**raw.get("controller", {}), **(controller or {})}
     built = (_build(ModelConfig, model_values, "model"), _build(ControllerConfig, controller_values, "controller"))

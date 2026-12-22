@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Boundary and failure tests of the configuration reader and of the contract validators (booleans, wrong types, integer minimums, open and closed ranges, stage orders, unreadable and non-object files, a trailing newline, extra and missing fields).
 - Model of a transmitter with three power stages, a muting link, heartbeat, interlock and temperature sensor, with switching, command and sensor latencies and faults injected on a schedule (lost telemetry, open interlock, sensor dropout, stuck or out-of-range sensor, cooling failure, dropped commands, stages that fail to start).
 - Configuration file for the model and the controller, read strictly (unknown keys, wrong types and contradictory limits are refused).
 - Transmitter contract (observations and commands as plain data, validated on both sides) with a document, and a harness that can drive a controller in process or as a program on a pipe.
@@ -19,6 +20,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The configuration reader and the observation validator refuse a value that is not finite (NaN or infinity, including the NaN literal of a JSON file) and a configuration section that is not an object, which used to end in a TypeError instead of a configuration error.
 - The project manifest now declares `evidence: simulator`: the transmitter model, the contract, the reference controller and the integration and fault scenarios (`tests/test_transmitter_model.py`, `tests/test_integration_control.py`, `tests/test_bench.py`, `tests/test_config_contract.py`) run with `python -m unittest discover -s tests` in CI. Nothing has run on SYNWAVE hardware: the evidence is simulation only, and maturity stays scaffolding.
 - READMEs (eight languages) and `docs/ARCHITECTURE.md` regenerated from the shared source, and the `notes` field of the project manifest now describes the simulator models instead of the old skeleton.
 - The amplifier telemetry now comes from the transmitter model (a first-order heating curve with seeded noise) instead of a random walk.
