@@ -62,7 +62,7 @@ Es ersetzt noch nicht vorhandene Hardware. Eine Simulation gilt nie als Nachweis
 
 ## 🔧 Was heute vorhanden ist
 
-Ein Seed-basierter Simulator der Telemetrie eines Endstufenmoduls mit Fehlern und ein Prüfstand mit simuliertem Sender: eine Zustandsmaschine mit Überwacher, durchlaufen von acht Szenarien, darunter die Hardware-HF-Sperre, die jedem Befehl vorgeht, Telemetrieverlust, hohes VSWR mit Leistungsrücknahme und eine offene Last, die einen Fehler auslöst. Ein Sicherheitsprüfer lässt jedes Szenario über viele Seeds laufen, und eine Kommandozeile listet und startet sie. Die Parameter stehen in einer Konfigurationsdatei. Nichts sendet, die Zahlen sind beispielhaft. Mit Tests.
+Ein Seed-basierter Simulator der Telemetrie eines Endstufenmoduls mit Fehlern und ein Sendermodell mit drei Leistungsstufen, Stummschalt-Verbindung, Lebenszeichen, Verriegelung und Temperatursensor, mit Latenzen und nach Zeitplan eingespeisten Fehlern. Ein Vertrag (Version 1), der Beobachtungen und Befehle als einfache Daten beschreibt und auf beiden Seiten prüft, und ein Referenzregler, der ihn einhält, sodass die Integrationsszenarien kein weiteres Repository brauchen (im Prozess oder über eine Pipe). Ein Prüfstand mit simuliertem Sender: eine Zustandsmaschine mit Überwacher, durchlaufen von acht Szenarien, darunter die Hardware-HF-Sperre, die jedem Befehl vorgeht, Telemetrieverlust, hohes VSWR mit Leistungsrücknahme und eine offene Last, die einen Fehler auslöst. Ein Sicherheitsprüfer lässt jedes Szenario über viele Seeds laufen, und eine Kommandozeile listet und startet sie. Die Parameter stehen in streng gelesenen Konfigurationsdateien. Nichts sendet, die Zahlen sind beispielhaft. Mit Tests.
 
 ## 📊 Projektstatus
 
