@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Black-box acceptance of the accounts, backups, updates and mute state of SYNWAVE-SERVER (`tests/test_server_acceptance.py`, `docs/ACCEPTANCE.md`), run in CI against the current `main` of the server. The subsystem is simulated.
 - Screenshots in the README files (`docs/screenshots`), with `tools/screenshots.py` and the `Screenshots` workflow that take them again. The data shown is simulated.
 
 ## [0.0.2] - First release
