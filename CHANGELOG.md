@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Manual package build (`package-build.yml`, started by hand): the Python wheel and source archive, with `SHA256SUMS` and a build-provenance attestation. The files are not signed and no release is published by it.
 - Tests of the gaps left by the scenarios: every safety rule of the bench report against hand-made reports, refused and accepted bench commands, the command line when a rule is broken and its module entry point, the harness around a program on a pipe (closed output, error reply, a program killed after the end of input), unknown states and faults, and the contract served over lines of JSON (coverage of the repository goes from 94% to 99%).
 - Boundary and failure tests of the configuration reader and of the contract validators (booleans, wrong types, integer minimums, open and closed ranges, stage orders, unreadable and non-object files, a trailing newline, extra and missing fields).
 - Model of a transmitter with three power stages, a muting link, heartbeat, interlock and temperature sensor, with switching, command and sensor latencies and faults injected on a schedule (lost telemetry, open interlock, sensor dropout, stuck or out-of-range sensor, cooling failure, dropped commands, stages that fail to start).
