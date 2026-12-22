@@ -1,0 +1,18 @@
+# Acceptance of the server
+
+`tests/test_server_acceptance.py` starts a built SYNWAVE-SERVER and checks it from outside, over HTTP:
+
+- only an administrator reaches the routes of users, backups and updates;
+- updates are off until switched on;
+- guessing a password is held back;
+- users and the audit survive a restart, sessions do not, and no password is written down;
+- a mute is claimed only when confirmed, and a restart does not unmute.
+
+The subsystem of the server is simulated: nothing transmits and nothing here says anything about hardware.
+
+```bash
+# in SYNWAVE-SERVER: npm ci && npm run build
+SYNWAVE_SERVER_DIR=../SYNWAVE-SERVER python -m unittest discover -s tests -p "test_server*.py"
+```
+
+Without `SYNWAVE_SERVER_DIR` the tests are skipped. CI builds the current `main` of the server.
