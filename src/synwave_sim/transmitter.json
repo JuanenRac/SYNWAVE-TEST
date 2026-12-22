@@ -1,0 +1,30 @@
+{
+  "model": {
+    "seed": 1234567,
+    "ambient_c": 30.0,
+    "stage_latency_ticks": 2,
+    "command_latency_ticks": 1,
+    "sensor_delay_ticks": 1,
+    "sensor_noise_c": 0.05,
+    "thermal_alpha": 0.08,
+    "rise_radiating_c": 45.0,
+    "rise_idle_c": 3.0,
+    "rise_cooling_failure_c": 60.0
+  },
+  "controller": {
+    "command_wait_ticks": 2,
+    "stage_timeout_ticks": 8,
+    "max_start_retries": 2,
+    "retry_backoff_ticks": 3,
+    "heartbeat_timeout_ticks": 3,
+    "sensor_stale_ticks": 3,
+    "sensor_stuck_ticks": 8,
+    "temp_inhibit_c": 70.0,
+    "temp_release_c": 65.0,
+    "temp_trip_c": 85.0,
+    "sensor_min_c": -20.0,
+    "sensor_max_c": 150.0,
+    "startup_order": ["psu", "exciter", "pa"],
+    "shutdown_order": ["pa", "exciter", "psu"]
+  }
+}
