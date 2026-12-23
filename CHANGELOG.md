@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The simulated equipment tells the state to show (`canonical_state`, `reason`) and, in `serve`, what is present in `capabilities`, as the server does; both are compared side by side. The audit export is not imitated.
 - The MQTT status of the simulated equipment (on connection, offline and in its last will) carries `contract` "1.0", as that of the server.
 - The simulated equipment follows the contract: the transmit condition `SIGNAL_READY` (asked for to start, not while emitting) and, in `serve`, the role `auditor` with the permissions of the server. The journeys and the acceptance check the audit chain (`GET /api/v1/audit/verify`) and that the audit is read by the administrator and the auditor only.
 - End-to-end journeys against SYNWAVE-SERVER (`tests/test_server_journey.py`): sign-in and permissions of each role, status, a configuration transaction, the programme schedule, a silence request with alarm acknowledgement, fault clearing and events, backup and restore (also onto a second server) and a signed simulated update. The alarm journey also runs against the equipment simulator. Simulation only.

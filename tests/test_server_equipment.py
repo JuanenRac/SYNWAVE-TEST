@@ -204,6 +204,12 @@ class SideBySideTest(unittest.TestCase):
             self.assertEqual(set(server), set(stand_in), path)
             missing = set(server["data"]) - set(stand_in["data"])
             self.assertEqual(missing, set(), path)
+        server, stand_in = (self.on(side, "GET", "/api/v1/transmitter")[1]["data"] for side in self.sides)
+        for key in ("canonical_state", "reason"):
+            self.assertEqual(server.get(key), stand_in[key], key)
+        server, stand_in = (self.on(side, "GET", "/api/v1/capabilities")[1]["data"] for side in self.sides)
+        for key in ("arm", "modes", "dac_module", "max_carriers", "pa", "analyzer", "pair", "input_modules"):
+            self.assertEqual(server.get(key), stand_in.get(key), key)
         server, stand_in = (self.on(side, "GET", "/api/v1/telemetry")[1]["data"]["readings"] for side in self.sides)
         self.assertLessEqual({r["metric_id"] for r in server}, {r["metric_id"] for r in stand_in})
         for reading in server + stand_in:

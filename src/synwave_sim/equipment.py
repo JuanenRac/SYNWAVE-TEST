@@ -75,6 +75,18 @@ TX_CONDITIONS = (
 )
 
 
+def canonical_state(state: str, fresh: bool) -> str:
+    """The state to show, as SYNWAVE-CORE names it. A unit that is prepared to go on air is never shown as disarmed, and
+    without a fresh reading one at rest is only being looked for."""
+    fixed = {"FAULT_MUTED": "FAULT_LATCHED", "RECOVERY_REQUIRED": "RECOVERY_CHECK", "TX_ACTIVE": "TX_ACTIVE",
+             "STOPPING": "TX_ACTIVE", "VALIDATING": "CONFIG_VALIDATING", "PREPARING": "CONFIG_PREPARING"}
+    if state in fixed:
+        return fixed[state]
+    if not fresh:
+        return "DISCOVERY"
+    return "ARMED_MUTED" if state == "READY_MUTED" else "DISARMED_READY"
+
+
 class Refused(Exception):
     """An order the equipment does not accept. `code` is one of the error codes of the API."""
 
@@ -356,6 +368,9 @@ class Equipment:
             },
             "local_only": {"locked": "local_only" in self.faults or not fresh, "readable": fresh},
             "state": self.state,
+            "canonical_state": canonical_state(self.state, fresh),
+            # The simulator takes no configuration, so a unit at rest has never had one.
+            "reason": "NO_CONFIG" if canonical_state(self.state, fresh) == "DISARMED_READY" else None,
             "rf_condition": rf_condition(self.state, mute),
             "transmit": "inhibited",
             "blockers": self.blockers(),
