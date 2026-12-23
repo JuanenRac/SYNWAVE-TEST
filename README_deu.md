@@ -62,7 +62,7 @@ Es ersetzt noch nicht vorhandene Hardware. Eine Simulation gilt nie als Nachweis
 
 ## 🔧 Was heute vorhanden ist
 
-Ein Seed-basierter Simulator der Telemetrie eines Endstufenmoduls mit Fehlern und ein Sendermodell mit drei Leistungsstufen, Stummschalt-Verbindung, Lebenszeichen, Verriegelung und Temperatursensor, mit Latenzen und nach Zeitplan eingespeisten Fehlern. Ein Vertrag (Version 1), der Beobachtungen und Befehle als einfache Daten beschreibt und auf beiden Seiten prüft, und ein Referenzregler, der ihn einhält, sodass die Integrationsszenarien kein weiteres Repository brauchen (im Prozess oder über eine Pipe). Ein Prüfstand mit simuliertem Sender: eine Zustandsmaschine mit Überwacher, durchlaufen von acht Szenarien, darunter die Hardware-HF-Sperre, die jedem Befehl vorgeht, Telemetrieverlust, hohes VSWR mit Leistungsrücknahme und eine offene Last, die einen Fehler auslöst. Ein Sicherheitsprüfer lässt jedes Szenario über viele Seeds laufen, und eine Kommandozeile listet und startet sie. Die Parameter stehen in streng gelesenen Konfigurationsdateien. Nichts sendet, die Zahlen sind beispielhaft. Mit Tests.
+Ein Seed-basierter Simulator der Telemetrie eines Endstufenmoduls mit Fehlern und ein Sendermodell mit drei Leistungsstufen, Stummschalt-Verbindung, Lebenszeichen, Verriegelung und Temperatursensor, mit Latenzen und nach Zeitplan eingespeisten Fehlern. Ein Vertrag (Version 1), der Beobachtungen und Befehle als einfache Daten beschreibt und auf beiden Seiten prüft, und ein Referenzregler, der ihn einhält, sodass die Integrationsszenarien kein weiteres Repository brauchen (im Prozess oder über eine Pipe). Ein Prüfstand mit simuliertem Sender: eine Zustandsmaschine mit Überwacher, durchlaufen von acht Szenarien, darunter die Hardware-HF-Sperre, die jedem Befehl vorgeht, Telemetrieverlust, hohes VSWR mit Leistungsrücknahme und eine offene Last, die einen Fehler auslöst. Ein Sicherheitsprüfer lässt jedes Szenario über viele Seeds laufen, und eine Kommandozeile listet und startet sie. Die Parameter stehen in streng gelesenen Konfigurationsdateien. Nichts sendet, die Zahlen sind beispielhaft. Mit Tests. Dazu kommt ein vollständiges simuliertes Gerät mit Fehlerszenarien (Audioeingänge, DAB-Multiplex, RDS, Senderkette, Schutz von Verstärker und Versorgung, Zeitreferenz), das sich auf diesem Rechner über die HTTP-Routen und MQTT-Themen der Serververträge bereitstellen lässt und Ende-zu-Ende mit SYNWAVE-SERVER verglichen wird, sowie Black-Box-Abnahmetests des Servers. Keine Route schaltet scharf oder sendet.
 
 ## 📸 Bildschirmfotos
 
@@ -91,7 +91,7 @@ Echte Ausgabe der gezeigten Befehle, als Bild gezeichnet von `tools/screenshots.
 | Punkt | Stand |
 |---|---|
 | Grundgerüst, Tests und CI | 🟡 |
-| Funktionen | 💡 |
+| Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
 🟡 begonnen, 💡 geplant, 🔴 nicht erfolgt.
