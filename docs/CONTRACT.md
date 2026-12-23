@@ -12,6 +12,7 @@ The boundary between a simulated transmitter and the supervisor that drives it. 
 ```
 
 - `heartbeat` advances every tick while the telemetry is alive; a value that stops changing means the telemetry is lost.
+- `reference` is present, as `false`, only while the external time reference is lost.
 - `temperature_c` is `null` when the sensor says nothing. It is never a zero then.
 - A stage is `busy` while it switches and `failed` after an attempt to switch it on did not succeed, until the next command for it.
 
@@ -27,7 +28,9 @@ A stage may only be on while every lower stage is on (`psu` below `exciter` belo
 
 ## Supervisor
 
-A supervisor offers `step(observation) -> commands`, `request(name) -> bool` with `start`, `on_air`, `stop` and `clear_fault`, and `status() -> {"state", "fault", ...}`. States: `off`, `starting`, `ready`, `on_air`, `shutting_down`, `faulted`. Faults: `none`, `interlock`, `telemetry_lost`, `sensor_fault`, `over_temperature`, `stage_failure`.
+A supervisor offers `step(observation) -> commands`, `request(name) -> bool` with `start`, `on_air`, `stop` and `clear_fault`, and `status() -> {"state", "fault", ...}`. States: `off`, `starting`, `ready`, `on_air`, `shutting_down`, `faulted`. Faults: `none`, `interlock`, `telemetry_lost`, `sensor_fault`, `over_temperature`, `stage_failure`, `holdover_limit`.
+
+Without the reference a supervisor goes on only for `holdover_ticks`, counted from the loss and kept over `stop` and `start`; then it mutes with `holdover_limit`, and only a `clear_fault` by a person starts a new period. With `needs_reference` (DAB, single frequency networks) `on_air` and that `clear_fault` also wait for the reference. The figures of `transmitter.json` are examples.
 
 A supervisor never asks for the RF on its own. After an inhibit (high temperature, a reading in doubt or a mute made by the link) it goes back to `ready`, muted, and only a new `on_air` request may send `unmute`. After a mute or a trip for temperature, that request is refused until the reading is back at the release limit, even after a `stop`, a new `start` or `clear_fault`.
 

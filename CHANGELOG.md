@@ -6,11 +6,13 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Scenarios for the loss of the external time reference and the holdover: a `reference_loss` fault, the `holdover_limit` fault of the reference controller (only `clear_fault` by a person starts a new period, and a profile that needs the reference waits for it), and an acceptance test of the server with invented durations. The observation carries `reference: false` only while it is lost. Simulation only.
 - `python -m synwave_sim sweep [seeds]`: every bench scenario and as many made-up ones (commands in any order, inhibit and telemetry windows, a moving load) over many seeds, checked against the safety rules; tests of 300 seeds. Simulation only.
 - Documentation of the commands, the configuration files and the tests (`docs/USAGE.md`, `docs/TESTING.md`).
 
 ### Fixed
 
+- The acceptance of the server follows it: the role `service` reaches the routes of updates, and the new cancellation route is checked.
 - A tripped VSWR fault of the test bench was cleared by the hardware inhibit: after the inhibit was released the operator could arm and transmit without a reset. The fault is now kept and only a reset clears it; the safety rules check it and a regression test covers it.
 - The reference controller no longer unmutes the RF by itself. After an automatic inhibit (high temperature, a reading in doubt, a short heartbeat gap or an unmute lost on the way) it goes back to `ready` and stays muted until a new `on_air` request, which is accepted only with a live heartbeat and the temperature at or below the release limit; a lost mute is repeated. After a mute or a trip for temperature the release limit also holds across a stop and a new start. The contract document says so. Regression tests in `tests/test_integration_control.py`, in simulation only.
 

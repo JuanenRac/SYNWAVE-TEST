@@ -2,7 +2,8 @@
 
 `tests/test_server_acceptance.py` starts a built SYNWAVE-SERVER and checks it from outside, over HTTP:
 
-- only an administrator reaches the routes of users, backups and updates;
+- only an administrator reaches the routes of users and backups; the role `service` also reaches updates;
+- with the time reference lost, the time left without it runs out and ends when it is back (skipped on a server that does not report it);
 - updates are off until switched on;
 - guessing a password is held back;
 - users and the audit survive a restart, sessions do not, and no password is written down;

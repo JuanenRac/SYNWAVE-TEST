@@ -24,6 +24,8 @@
     "temp_trip_c": 85.0,
     "sensor_min_c": -20.0,
     "sensor_max_c": 150.0,
+    "needs_reference": false,
+    "holdover_ticks": 30,
     "startup_order": ["psu", "exciter", "pa"],
     "shutdown_order": ["pa", "exciter", "psu"]
   }
