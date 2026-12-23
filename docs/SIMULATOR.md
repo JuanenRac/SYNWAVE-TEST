@@ -4,7 +4,7 @@
 
 ## Safety
 
-The simulated RF is on only after two explicit orders, `start` and then `on_air`, and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. Neither the HTTP routes nor the MQTT topics can give those orders; only a test or a scenario can.
+The simulated RF is on only after two explicit orders, `start` and then `on_air`, and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. Neither the HTTP routes nor the MQTT topics can give those orders; only a test or a scenario can. `on_air` also needs `SIGNAL_READY` (the audio input in use is not silent and a multiplex in use gets its input); losing the signal later does not stop an emission.
 
 ## Faults
 
@@ -43,6 +43,6 @@ python -m synwave_sim equipment sweep 20           # all of them and made-up one
 python -m synwave_sim serve security.json 8471 127.0.0.1:1883
 ```
 
-The security file has the format of the one of SYNWAVE-SERVER (the SHA-256 of each token). The program listens on `127.0.0.1` only and serves the reading routes of `/api/v1`, `rf/inhibit`, alarm acknowledgement, `maintenance/clear-fault` and `sim/faults`; with a broker it publishes the four `synwave/server/*` topics. `GET /api/v1/sim/equipment` adds what only the simulator knows (audio, multiplex, RDS, stages, drive); it is not part of the contract. Configuration transactions, users, backups, updates and the WebSocket are not imitated.
+The security file has the format of the one of SYNWAVE-SERVER (the SHA-256 of each token). The program listens on `127.0.0.1` only and serves the reading routes of `/api/v1`, `rf/inhibit`, alarm acknowledgement, `maintenance/clear-fault` and `sim/faults`; with a broker it publishes the four `synwave/server/*` topics. `GET /api/v1/sim/equipment` adds what only the simulator knows (audio, multiplex, RDS, stages, drive); it is not part of the contract. Configuration transactions, users, backups, updates, the audit and the WebSocket are not imitated. The role `auditor` is known: it is told who it is and every reading route is closed to it.
 
 The server has no link to any equipment, so the simulator cannot feed it. The end-to-end tests (`tests/test_server_equipment.py`) send the same orders to both and compare alarms, states and messages.

@@ -6,7 +6,7 @@
 - with the time reference lost, the time left without it runs out and ends when it is back (skipped on a server that does not report it);
 - updates are off until switched on;
 - guessing a password is held back;
-- users and the audit survive a restart, sessions do not, and no password is written down;
+- users and the audit survive a restart, sessions do not, and no password is written down; the hash chain of the audit stays intact, and the role `auditor` reads the audit and nothing else;
 - a mute is claimed only when confirmed, and a restart does not unmute.
 
 `tests/test_server_journey.py` follows whole journeys with a user of each role: signing in, status, a configuration transaction, the programme schedule, a request to mute with alarm acknowledgement, fault clearing and events (also against the equipment simulator, which needs no server), backup and restore, and a signed update that the server only plays out.

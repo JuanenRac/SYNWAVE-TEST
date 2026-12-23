@@ -20,7 +20,7 @@ from synwave_sim.equipment import Equipment
 from synwave_sim.facade import TOPICS, Facade, MqttFeed, http_server, load_tokens, serve
 from synwave_sim.mqttlite import Broker, Publisher
 
-TOKENS = {role: f"example-token-of-{role}" for role in ("viewer", "operator", "engineer", "administrator")}
+TOKENS = {role: f"example-token-of-{role}" for role in ("viewer", "operator", "engineer", "administrator", "auditor")}
 
 
 def security_file(folder):
@@ -90,6 +90,14 @@ class FacadeTest(unittest.TestCase):
             body = command("engineer", "sim.fault", "simulator", {"fault": "rds_fault", "active": True}, timestamp_utc=stamp)
             self.assertEqual(self.call("POST", "/api/v1/sim/faults", body, "engineer")[1]["error"]["code"], code)
 
+    def test_the_auditor_is_told_who_it_is_and_reads_no_status(self):
+        status, body = self.call("GET", "/api/v1/me", role="auditor")
+        self.assertEqual((status, body["data"]["permissions"]), (200, ["audit"]))
+        for name in ("system", "transmitter", "telemetry", "alarms"):
+            self.assertEqual(self.call("GET", f"/api/v1/{name}", role="auditor")[0], 403, name)
+        self.assertEqual(self.call("GET", "/api/v1/audit/verify", role="engineer")[0], 403)
+        self.assertEqual(self.call("GET", "/api/v1/audit/verify", role="auditor")[0], 404)
+
     def test_a_mute_is_requested_and_a_repeat_changes_nothing(self):
         body = command("operator", "rf.inhibit", "rf")
         first = self.call("POST", "/api/v1/rf/inhibit", body, "operator")
@@ -152,6 +160,8 @@ class NetworkTest(unittest.TestCase):
         feed.close()
         self.assertEqual([m.retain for m in broker.on(TOPICS["status"])], [True, True])
         self.assertEqual(json.loads(broker.on(TOPICS["status"])[-1].payload)["status"], "offline")
+        # Every status says which version of the MQTT contract it follows, as the server does.
+        self.assertEqual([json.loads(m.payload)["contract"] for m in broker.on(TOPICS["status"])], ["1.0", "1.0"])
         self.assertEqual(json.loads(broker.on(TOPICS["events"])[0].payload)["event_type"], "FAULT_RAISED")
         self.assertEqual(broker.on(TOPICS["telemetry"])[0].qos, 0)
         self.assertEqual(json.loads(broker.on(TOPICS["alarms"])[0].payload)["alarms"][0]["code"], "INTERLOCK_OPEN")
