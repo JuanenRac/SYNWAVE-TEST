@@ -17,7 +17,7 @@ CONTRACT_VERSION = 1
 STAGES = ("psu", "exciter", "pa")
 REQUESTS = ("start", "on_air", "stop", "clear_fault")
 STATES = ("off", "starting", "ready", "on_air", "shutting_down", "faulted")
-FAULTS = ("none", "interlock", "telemetry_lost", "sensor_fault", "over_temperature", "stage_failure")
+FAULTS = ("none", "interlock", "telemetry_lost", "sensor_fault", "over_temperature", "stage_failure", "holdover_limit")
 COMMANDS = ("stage", "mute", "unmute")
 
 
@@ -40,11 +40,14 @@ def validate_observation(observation: Any) -> None:
     if not isinstance(observation, dict):
         raise ContractError("an observation is an object")
     expected = {"tick", "heartbeat", "interlock_closed", "muted", "temperature_c", "stages"}
-    if set(observation) != expected:
+    # `reference` is only sent while the external time reference is lost.
+    if set(observation) - {"reference"} != expected:
         raise ContractError(f"an observation holds exactly {sorted(expected)}")
     for key in ("tick", "heartbeat"):
         if not isinstance(observation[key], int) or isinstance(observation[key], bool) or observation[key] < 0:
             raise ContractError(f"{key} must be a non-negative integer")
+    if observation.get("reference", False) is not False:
+        raise ContractError("reference is only sent as false")
     for key in ("interlock_closed", "muted"):
         if not isinstance(observation[key], bool):
             raise ContractError(f"{key} must be a boolean")

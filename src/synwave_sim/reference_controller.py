@@ -46,6 +46,7 @@ class ReferenceController:
         self._backoff = 0
         self._shutdown_index = 0
         self._grace = 0
+        self._without_reference = 0  # ticks since it was lost; a stop or a new start does not reset it
 
     # --- what the operator asks ------------------------------------------------------------------------------------
 
@@ -62,7 +63,8 @@ class ReferenceController:
             # After an automatic inhibit the reading also has to be back at the release limit (hysteresis). After a mute or a
             # trip for temperature that limit holds even across a stop, a new start or a cleared fault.
             if (self.state != "ready" or self._silent > 0 or not self._usable or self._temperature >= self.config.temp_inhibit_c
-                    or ((self.inhibited or self._overheated) and self._temperature > self.config.temp_release_c)):
+                    or ((self.inhibited or self._overheated) and self._temperature > self.config.temp_release_c)
+                    or (self.config.needs_reference and self._without_reference > 0)):
                 return False
             self.inhibited = self._overheated = False
             self._outbox.append({"cmd": "unmute"})
@@ -80,8 +82,11 @@ class ReferenceController:
         if self.state != "faulted" or seen is None:
             return False
         if (not seen["interlock_closed"] or self._silent > 0 or not self._usable
-                or self._same >= self.config.sensor_stuck_ticks or self._temperature > self.config.temp_release_c):
+                or self._same >= self.config.sensor_stuck_ticks or self._temperature > self.config.temp_release_c
+                or (self.config.needs_reference and self._without_reference > 0)):
             return False
+        if self.fault == "holdover_limit":
+            self._without_reference = 0  # an order of a person starts a new period
         everything_on = all(seen["stages"][stage]["on"] for stage in seen["stages"])
         self.fault = "none"
         self.state = "ready" if everything_on else "off"
@@ -118,6 +123,7 @@ class ReferenceController:
         else:
             self._silent += 1
         self._last_heartbeat = heartbeat
+        self._without_reference = self._without_reference + 1 if observation.get("reference") is False else 0
         value = observation["temperature_c"]
         self._temperature = value
         self._usable = value is not None and self.config.sensor_min_c <= value <= self.config.sensor_max_c
@@ -137,6 +143,8 @@ class ReferenceController:
         elif pa_on and self._usable and self._temperature >= config.temp_trip_c:
             self._overheated = True
             self._raise("over_temperature", True)
+        elif self._without_reference > config.holdover_ticks:
+            self._raise("holdover_limit", self.state == "starting")
         else:
             return False
         return True

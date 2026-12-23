@@ -52,6 +52,10 @@ class ControllerConfig:
     temp_trip_c: float = 85.0
     sensor_min_c: float = -20.0
     sensor_max_c: float = 150.0
+    # Whether going on air needs the external time reference (DAB, single frequency networks), and the ticks emission may
+    # go on after it is lost (0: none). The figure is an example.
+    needs_reference: bool = False
+    holdover_ticks: int = 30
     startup_order: tuple[str, ...] = field(default=STAGES)
     shutdown_order: tuple[str, ...] = field(default=tuple(reversed(STAGES)))
 
@@ -59,7 +63,7 @@ class ControllerConfig:
 _MINIMUM = {
     "stage_latency_ticks": 0, "command_latency_ticks": 0, "sensor_delay_ticks": 0, "command_wait_ticks": 0,
     "stage_timeout_ticks": 1, "max_start_retries": 0, "retry_backoff_ticks": 1, "heartbeat_timeout_ticks": 1,
-    "sensor_stale_ticks": 1, "sensor_stuck_ticks": 2,
+    "sensor_stale_ticks": 1, "sensor_stuck_ticks": 2, "holdover_ticks": 0,
 }
 
 
@@ -75,8 +79,10 @@ def _build(cls: type, values: dict[str, Any], section: str):
             if not isinstance(value, (list, tuple)) or sorted(value) != sorted(STAGES):
                 raise ConfigError(f"{section}.{name} must list each of {', '.join(STAGES)} once")
             cleaned[name] = tuple(value)
+        elif isinstance(default, bool) and isinstance(value, bool):
+            cleaned[name] = value
         elif isinstance(default, bool) or isinstance(value, bool):
-            raise ConfigError(f"{section}.{name} must be a number")
+            raise ConfigError(f"{section}.{name} must be {'true or false' if isinstance(default, bool) else 'a number'}")
         elif isinstance(default, int):
             if not isinstance(value, int) or value < _MINIMUM.get(name, -(2**31)):
                 raise ConfigError(f"{section}.{name} must be an integer of at least {_MINIMUM.get(name, 0)}")

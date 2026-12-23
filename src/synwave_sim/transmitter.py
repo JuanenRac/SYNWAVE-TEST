@@ -18,7 +18,7 @@ from synwave_sim.contract import STAGES, ContractError, validate_command
 
 FAULT_KINDS = (
     "telemetry_loss", "interlock_open", "sensor_dropout", "sensor_stuck", "sensor_out_of_range", "cooling_failure",
-    "command_drop", "stage_fail_start",
+    "command_drop", "stage_fail_start", "reference_loss",
 )
 
 
@@ -201,7 +201,8 @@ class TransmitterModel:
     # --- what the supervisor may see and what only a test may see --------------------------------------------------
 
     def observe(self) -> dict[str, Any]:
-        return {
+        lost = {"reference": False} if self._active("reference_loss") else {}
+        return {**lost,
             "tick": self._tick,
             "heartbeat": self._heartbeat,
             "interlock_closed": self._interlock,
