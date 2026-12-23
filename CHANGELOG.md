@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.3] - Simulated station and end-to-end tests
+
 ### Changed
 
 - README (eight languages) brought up to date from the shared sources: what is here today and the features row of the status table now say what is in the repository.
