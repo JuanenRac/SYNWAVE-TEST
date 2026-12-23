@@ -27,7 +27,7 @@ from urllib.request import Request, urlopen
 
 SERVER_DIR = os.environ.get("SYNWAVE_SERVER_DIR", "")
 SKIP = "SYNWAVE_SERVER_DIR is not set; the acceptance tests of the server are skipped"
-OTHER_ROLES = ("viewer", "operator", "engineer", "service")
+OTHER_ROLES = ("viewer", "operator", "engineer", "service", "auditor")
 ADMIN_ROUTES = (
     ("GET", "/api/admin/users", None),
     ("POST", "/api/admin/users", {"name": "x", "role": "administrator", "password": "0123456789abcdef"}),
@@ -164,6 +164,8 @@ class AcceptanceTest(unittest.TestCase):
         self.assertEqual(self.login(name, password)[0], 200)
         entries = self.server.call("GET", "/api/v1/audit/events")[1]["data"]["entries"]
         self.assertIn("user.create", [entry["action"] for entry in entries])
+        check = self.server.call("GET", "/api/v1/audit/verify")[1]["data"]
+        self.assertEqual((check["intact"], check["broken_at"]), (True, None), check)
         for path in (self.server.folder / "data").rglob("*"):
             if path.is_file():
                 self.assertNotIn(password.encode(), path.read_bytes(), path.name)

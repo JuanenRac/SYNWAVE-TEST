@@ -70,7 +70,7 @@ TRANSITIONS = {
     "RECOVERY_REQUIRED": ("VALIDATING", "STOPPED", "FAULT_MUTED"),
 }
 TX_CONDITIONS = (
-    "TX_REQUEST", "SYSTEM_READY", "CONFIG_VALID", "FPGA_READY", "DAC_READY", "CLOCKS_VALID", "REFERENCE_OK", "PA_READY",
+    "TX_REQUEST", "SYSTEM_READY", "CONFIG_VALID", "SIGNAL_READY", "FPGA_READY", "DAC_READY", "CLOCKS_VALID", "REFERENCE_OK", "PA_READY",
     "COOLING_OK", "RF_PATH_VALID", "WATCHDOG_OK", "INTERLOCK_OK", "NO_LATCHED_FAULT",
 )
 
@@ -301,13 +301,21 @@ class Equipment:
             "rf_silent": (not radiating and "mute_lost" not in self.faults) if fresh else None,
         }
 
+    def signal_ready(self) -> bool:
+        """Every active channel has its signal: the audio input in use is not silent and a multiplex in use gets its input."""
+        silent = self._silent[self.audio["active"]] >= self.config["audio"]["silence_ticks"]
+        return not silent and not ("dab_input_lost" in self.faults and bool(self.services))
+
     def blockers(self, *, requesting: bool = False) -> list[str]:
+        """The transmit conditions not met. `SIGNAL_READY` is asked for to start and not while emitting."""
         ready = self.state in ("READY_MUTED", "TX_ACTIVE")
         fresh = self.age_ms() <= self.freshness_ms
         held = {
             "TX_REQUEST": requesting or self.on_air_requested,
             "SYSTEM_READY": ready,
             "CONFIG_VALID": bool(self.services) or self.rds["enabled"],
+            # It does not stop an emission already on.
+            "SIGNAL_READY": self.state == "TX_ACTIVE" or self.signal_ready(),
             "FPGA_READY": self.stages["exciter"],
             "DAC_READY": self.stages["exciter"],
             "CLOCKS_VALID": "critical_fault" not in self.faults,
