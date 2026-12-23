@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.3] - Simulated equipment and end-to-end tests against the server
+
 ### Added
 
 - End-to-end journeys against SYNWAVE-SERVER (`tests/test_server_journey.py`): sign-in and permissions of each role, status, a configuration transaction, the programme schedule, a silence request with alarm acknowledgement, fault clearing and events, backup and restore (also onto a second server) and a signed simulated update. The alarm journey also runs against the equipment simulator. Simulation only.
