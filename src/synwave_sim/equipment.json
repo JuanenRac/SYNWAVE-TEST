@@ -1,0 +1,16 @@
+{
+  "chain": {"seed": 4321, "period_ms": 100, "freshness_ms": 500, "mute_confirm_ms": 1000},
+  "audio": {"silence_dbfs": -60.0, "silence_ticks": 5, "return_ticks": 8, "level_dbfs": -18.0, "noise_db": 1.0},
+  "mux": {"capacity_units": 100, "default_service_units": 20},
+  "pa": {
+    "nominal_power_w": 10.0, "power_noise_w": 0.05,
+    "forward_trip_w": 11.5,
+    "reflected_foldback_w": 1.0, "reflected_release_w": 0.6, "reflected_trip_w": 2.5,
+    "temperature_ambient_c": 30.0, "temperature_rise_c": 25.0, "temperature_alpha": 0.2,
+    "temperature_foldback_c": 65.0, "temperature_release_c": 60.0, "temperature_trip_c": 80.0,
+    "foldback_min_percent": 20, "foldback_step_percent": 20,
+    "reading_stale_ticks": 3
+  },
+  "supply": {"voltage_v": 12.0, "voltage_min_v": 11.0, "voltage_max_v": 13.0, "current_max_a": 4.0, "ramp_ticks": 3, "rail_timeout_ticks": 10},
+  "reference": {"holdover_fm_s": 3.0, "holdover_dab_s": 1.0}
+}

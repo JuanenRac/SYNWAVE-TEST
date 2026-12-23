@@ -6,6 +6,9 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- A whole simulated equipment (`synwave_sim.equipment`, `docs/SIMULATOR.md`): audio inputs with silence failover, DAB multiplex status, RDS, transmitter chain, power amplifier and supply protections, reference clock with holdover, alarms, events and telemetry, with seeded fault scenarios checked against safety rules (`python -m synwave_sim equipment`). The RF is on only after explicit `start` and `on_air` orders. All figures are invented; simulation only.
+- `python -m synwave_sim serve`: that equipment behind the HTTP routes and MQTT topics of the SYNWAVE-SERVER contracts, on this computer, with the tokens of a security file; no route arms or transmits.
+- End-to-end tests against the current `main` of SYNWAVE-SERVER (`tests/test_server_equipment.py`): the shapes against its schemas, and the same faults and orders sent to both, compared over HTTP and MQTT.
 - Scenarios for the loss of the external time reference and the holdover: a `reference_loss` fault, the `holdover_limit` fault of the reference controller (only `clear_fault` by a person starts a new period, and a profile that needs the reference waits for it), and an acceptance test of the server with invented durations. The observation carries `reference: false` only while it is lost. Simulation only.
 - `python -m synwave_sim sweep [seeds]`: every bench scenario and as many made-up ones (commands in any order, inhibit and telemetry windows, a moving load) over many seeds, checked against the safety rules; tests of 300 seeds. Simulation only.
 - Documentation of the commands, the configuration files and the tests (`docs/USAGE.md`, `docs/TESTING.md`).
