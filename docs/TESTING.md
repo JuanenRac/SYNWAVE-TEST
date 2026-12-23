@@ -10,7 +10,8 @@ build-test.bat       # Windows
 | `test_bench.py`, `test_bench_sweep.py` | bench state machine, its configuration, the safety rules over many seeds |
 | `test_transmitter_model.py`, `test_amplifier.py`, `test_limits.py` | transmitter model, faults, latencies, edges |
 | `test_config_contract.py`, `test_integration_control.py` | strict configuration, contract validation, reference controller in process and through a pipe |
-| `test_server_acceptance.py` | a built SYNWAVE-SERVER from outside; skipped without `SYNWAVE_SERVER_DIR` |
+| `test_equipment.py`, `test_facade.py` | the whole simulated equipment, its scenarios and safety rules, and its HTTP and MQTT face |
+| `test_server_acceptance.py`, `test_server_equipment.py` | a built SYNWAVE-SERVER from outside, and side by side with the simulated equipment; skipped without `SYNWAVE_SERVER_DIR` |
 
 CI runs all of them, and the server ones against the current `main` of SYNWAVE-SERVER.
 
