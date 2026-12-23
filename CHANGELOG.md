@@ -4,8 +4,6 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-## [0.0.3] - Simulated equipment and end-to-end tests against the server
-
 ### Added
 
 - The MQTT status of the simulated equipment (on connection, offline and in its last will) carries `contract` "1.0", as that of the server.
