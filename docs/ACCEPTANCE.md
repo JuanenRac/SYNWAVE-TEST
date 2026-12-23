@@ -9,6 +9,8 @@
 - users and the audit survive a restart, sessions do not, and no password is written down;
 - a mute is claimed only when confirmed, and a restart does not unmute.
 
+`tests/test_server_journey.py` follows whole journeys with a user of each role: signing in, status, a configuration transaction, the programme schedule, a request to mute with alarm acknowledgement, fault clearing and events (also against the equipment simulator, which needs no server), backup and restore, and a signed update that the server only plays out.
+
 The subsystem of the server is simulated: nothing transmits and nothing here says anything about hardware.
 
 ```bash

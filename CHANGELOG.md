@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- End-to-end journeys against SYNWAVE-SERVER (`tests/test_server_journey.py`): sign-in and permissions of each role, status, a configuration transaction, the programme schedule, a silence request with alarm acknowledgement, fault clearing and events, backup and restore (also onto a second server) and a signed simulated update. The alarm journey also runs against the equipment simulator. Simulation only.
 - A whole simulated equipment (`synwave_sim.equipment`, `docs/SIMULATOR.md`): audio inputs with silence failover, DAB multiplex status, RDS, transmitter chain, power amplifier and supply protections, reference clock with holdover, alarms, events and telemetry, with seeded fault scenarios checked against safety rules (`python -m synwave_sim equipment`). The RF is on only after explicit `start` and `on_air` orders. All figures are invented; simulation only.
 - `python -m synwave_sim serve`: that equipment behind the HTTP routes and MQTT topics of the SYNWAVE-SERVER contracts, on this computer, with the tokens of a security file; no route arms or transmits.
 - End-to-end tests against the current `main` of SYNWAVE-SERVER (`tests/test_server_equipment.py`): the shapes against its schemas, and the same faults and orders sent to both, compared over HTTP and MQTT.
