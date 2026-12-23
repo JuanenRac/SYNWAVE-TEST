@@ -160,6 +160,8 @@ class NetworkTest(unittest.TestCase):
         feed.close()
         self.assertEqual([m.retain for m in broker.on(TOPICS["status"])], [True, True])
         self.assertEqual(json.loads(broker.on(TOPICS["status"])[-1].payload)["status"], "offline")
+        # Every status says which version of the MQTT contract it follows, as the server does.
+        self.assertEqual([json.loads(m.payload)["contract"] for m in broker.on(TOPICS["status"])], ["1.0", "1.0"])
         self.assertEqual(json.loads(broker.on(TOPICS["events"])[0].payload)["event_type"], "FAULT_RAISED")
         self.assertEqual(broker.on(TOPICS["telemetry"])[0].qos, 0)
         self.assertEqual(json.loads(broker.on(TOPICS["alarms"])[0].payload)["alarms"][0]["code"], "INTERLOCK_OPEN")

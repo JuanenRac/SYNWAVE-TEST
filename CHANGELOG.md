@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The MQTT status of the simulated equipment (on connection, offline and in its last will) carries `contract` "1.0", as that of the server.
 - The simulated equipment follows the contract: the transmit condition `SIGNAL_READY` (asked for to start, not while emitting) and, in `serve`, the role `auditor` with the permissions of the server. The journeys and the acceptance check the audit chain (`GET /api/v1/audit/verify`) and that the audit is read by the administrator and the auditor only.
 - End-to-end journeys against SYNWAVE-SERVER (`tests/test_server_journey.py`): sign-in and permissions of each role, status, a configuration transaction, the programme schedule, a silence request with alarm acknowledgement, fault clearing and events, backup and restore (also onto a second server) and a signed simulated update. The alarm journey also runs against the equipment simulator. Simulation only.
 - A whole simulated equipment (`synwave_sim.equipment`, `docs/SIMULATOR.md`): audio inputs with silence failover, DAB multiplex status, RDS, transmitter chain, power amplifier and supply protections, reference clock with holdover, alarms, events and telemetry, with seeded fault scenarios checked against safety rules (`python -m synwave_sim equipment`). The RF is on only after explicit `start` and `on_air` orders. All figures are invented; simulation only.

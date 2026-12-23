@@ -30,6 +30,7 @@ from synwave_sim.equipment import Equipment, Refused
 from synwave_sim.mqttlite import Message, Publisher
 
 SERVICE = "SYNWAVE-TEST"
+MQTT_CONTRACT = "1.0"
 TOPICS = {name: f"synwave/server/{name}" for name in ("status", "events", "alarms", "telemetry")}
 ROLES = ("viewer", "operator", "engineer", "administrator", "service", "auditor")
 PERMISSIONS = {
@@ -67,6 +68,11 @@ def load_tokens(path: Path | str) -> list[tuple[str, str, bytes]]:
     if not users or any(not actor or role not in ROLES or len(digest) != 32 for actor, role, digest in users):
         raise ValueError("the security file is not understood")
     return users
+
+
+def mqtt_status(state: str = "ok") -> dict[str, str]:
+    """The status as it is published: with the version of the MQTT contract."""
+    return {**status(state), "contract": MQTT_CONTRACT}
 
 
 class Facade:
@@ -223,11 +229,11 @@ class MqttFeed:
 
     def __init__(self, facade: Facade, host: str, port: int) -> None:
         self.facade = facade
-        will = Message(TOPICS["status"], json.dumps(status("offline")).encode(), 1, True)
+        will = Message(TOPICS["status"], json.dumps(mqtt_status("offline")).encode(), 1, True)
         self.client = Publisher(host, port, f"synwave-test-{facade.equipment.boot_id[:8]}", will)
         self._events: list[dict[str, Any]] = []
         facade.equipment.listeners.append(self._events.append)
-        self._send("status", status(), 1, True)
+        self._send("status", mqtt_status(), 1, True)
 
     def _send(self, topic: str, message: Any, qos: int, retain: bool = False) -> None:
         self.client.publish(TOPICS[topic], json.dumps(message).encode(), qos=qos, retain=retain)
@@ -246,7 +252,7 @@ class MqttFeed:
         self._send("alarms", {**stamp, "alarms": alarms}, 1)
 
     def close(self) -> None:
-        self._send("status", status("offline"), 1, True)
+        self._send("status", mqtt_status("offline"), 1, True)
         self.client.close()
 
 
