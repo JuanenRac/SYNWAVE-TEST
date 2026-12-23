@@ -41,6 +41,8 @@ PERMISSIONS = {
     "simulate": ("engineer", "service"),
     # No route of the audit is imitated; the permission is told so that a client offers what the server would.
     "audit": ("administrator", "auditor"),
+    # Nor are the input modules: the simulated equipment has none to authorize.
+    "administer": ("administrator",),
 }
 ERRORS = {
     "INVALID_SCHEMA": (400, False), "PAYLOAD_TOO_LARGE": (413, False), "UNAUTHENTICATED": (401, False),

@@ -35,7 +35,7 @@ MAY = {
     "operator": {"read", "acknowledge", "inhibit", "programme"},
     "engineer": {"read", "acknowledge", "configure", "inhibit", "simulate", "programme"},
     "service": {"read", "acknowledge", "inhibit", "clear_fault", "simulate"},
-    "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit"},
+    "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit", "administer"},
     "auditor": {"audit"},
 }
 
