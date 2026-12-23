@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- README (eight languages) brought up to date from the shared sources: what is here today and the features row of the status table now say what is in the repository.
+
 ### Added
 
 - End-to-end journeys against SYNWAVE-SERVER (`tests/test_server_journey.py`): sign-in and permissions of each role, status, a configuration transaction, the programme schedule, a silence request with alarm acknowledgement, fault clearing and events, backup and restore (also onto a second server) and a signed simulated update. The alarm journey also runs against the equipment simulator. Simulation only.
@@ -19,7 +23,6 @@ All notable changes to this project are documented here.
 - The acceptance of the server follows it: the role `service` reaches the routes of updates, and the new cancellation route is checked.
 - A tripped VSWR fault of the test bench was cleared by the hardware inhibit: after the inhibit was released the operator could arm and transmit without a reset. The fault is now kept and only a reset clears it; the safety rules check it and a regression test covers it.
 - The reference controller no longer unmutes the RF by itself. After an automatic inhibit (high temperature, a reading in doubt, a short heartbeat gap or an unmute lost on the way) it goes back to `ready` and stays muted until a new `on_air` request, which is accepted only with a live heartbeat and the temperature at or below the release limit; a lost mute is repeated. After a mute or a trip for temperature the release limit also holds across a stop and a new start. The contract document says so. Regression tests in `tests/test_integration_control.py`, in simulation only.
-
 
 ### Added
 
