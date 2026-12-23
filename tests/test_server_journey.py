@@ -29,13 +29,14 @@ from test_server_equipment import wait
 from synwave_sim.equipment import Equipment
 from synwave_sim.facade import PERMISSIONS, Facade, http_server, load_tokens
 
-ROLES = ("viewer", "operator", "engineer", "service", "administrator")
+ROLES = ("viewer", "operator", "engineer", "service", "administrator", "auditor")
 MAY = {
     "viewer": {"read"},
     "operator": {"read", "acknowledge", "inhibit", "programme"},
-    "engineer": {"read", "acknowledge", "configure", "inhibit", "audit", "simulate", "programme"},
-    "service": {"read", "inhibit", "clear_fault", "simulate"},
-    "administrator": {"read", "inhibit", "clear_fault", "audit"},
+    "engineer": {"read", "acknowledge", "configure", "inhibit", "simulate", "programme"},
+    "service": {"read", "acknowledge", "inhibit", "clear_fault", "simulate"},
+    "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit"},
+    "auditor": {"audit"},
 }
 
 
@@ -253,9 +254,17 @@ class ServerAlarmTest(AlarmJourney, Journey):
     def test_the_orders_are_audited(self):
         self.station.order("/api/v1/rf/inhibit", "operator", "rf.inhibit", "rf")
         self.station.order("/api/v1/rf/inhibit", "viewer", "rf.inhibit", "rf")
-        entries = self.station.read("/api/v1/audit/events", "engineer")["entries"]
+        entries = self.station.read("/api/v1/audit/events", "auditor")["entries"]
         seen = {(e["actor"], e["action"], e["outcome"]) for e in entries}
         self.assertLessEqual({("operator", "rf.inhibit", "ACCEPTED"), ("viewer", "rf.inhibit", "PERMISSION_DENIED")}, seen)
+
+    def test_the_auditor_checks_the_chain_and_reads_nothing_else(self):
+        self.station.order("/api/v1/rf/inhibit", "operator", "rf.inhibit", "rf")
+        check = self.station.read("/api/v1/audit/verify", "auditor")
+        self.assertEqual((check["intact"], check["broken_at"], check["unsealed"]), (True, None, 0), check)
+        self.assertGreaterEqual(check["entries"], 1)
+        for path, role in (("/api/v1/system", "auditor"), ("/api/v1/audit/events", "engineer"), ("/api/v1/audit/verify", "engineer")):
+            self.assertEqual(refusal(self.station.call("GET", path, token=self.station.tokens[role])), (403, "PERMISSION_DENIED"), path)
 
 
 class SimulatedStation(Station):

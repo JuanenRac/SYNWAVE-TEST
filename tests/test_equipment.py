@@ -48,6 +48,23 @@ class OrderTest(unittest.TestCase):
         self.assertEqual(equipment.blockers(), ["TX_REQUEST"])
         self.assertEqual(equipment.transmitter_view()["rf_condition"], "MUTED")
 
+    def test_a_missing_signal_holds_the_start_and_not_an_emission(self):
+        for faults in (("audio_main_silence", "audio_backup_silence"), ("dab_input_lost",)):
+            equipment = Equipment()
+            equipment.start()
+            equipment.run(100)
+            for fault in faults:
+                equipment.inject(fault)
+            equipment.run(20)
+            self.assertIn("SIGNAL_READY", equipment.blockers(requesting=True), faults)
+            with self.assertRaises(Refused):
+                equipment.on_air()
+        equipment = on_air()
+        equipment.inject("dab_input_lost")
+        equipment.run(20)
+        self.assertNotIn("SIGNAL_READY", equipment.blockers())
+        self.assertTrue(equipment.radiating())
+
     def test_on_air_radiates_and_stop_takes_it_off(self):
         equipment = on_air()
         self.assertTrue(equipment.radiating())

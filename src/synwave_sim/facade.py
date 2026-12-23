@@ -31,13 +31,15 @@ from synwave_sim.mqttlite import Message, Publisher
 
 SERVICE = "SYNWAVE-TEST"
 TOPICS = {name: f"synwave/server/{name}" for name in ("status", "events", "alarms", "telemetry")}
-ROLES = ("viewer", "operator", "engineer", "administrator", "service")
+ROLES = ("viewer", "operator", "engineer", "administrator", "service", "auditor")
 PERMISSIONS = {
-    "read": ROLES,
-    "acknowledge": ("operator", "engineer"),
+    "read": ("viewer", "operator", "engineer", "administrator", "service"),
+    "acknowledge": ("operator", "engineer", "service", "administrator"),
     "inhibit": ("operator", "engineer", "service", "administrator"),
     "clear_fault": ("service", "administrator"),
     "simulate": ("engineer", "service"),
+    # No route of the audit is imitated; the permission is told so that a client offers what the server would.
+    "audit": ("administrator", "auditor"),
 }
 ERRORS = {
     "INVALID_SCHEMA": (400, False), "PAYLOAD_TOO_LARGE": (413, False), "UNAUTHENTICATED": (401, False),
@@ -113,7 +115,9 @@ class Facade:
             try:
                 actor, role = self._identity(authorization)
                 if method == "GET":
-                    self._allow(role, "read")
+                    # Who the token belongs to is told to every role; the rest is closed to the auditor.
+                    if parts.path != "/api/v1/me":
+                        self._allow(role, "audit" if parts.path.startswith("/api/v1/audit/") else "read")
                     return 200, self._envelope(self._read(parts.path, parse_qs(parts.query), actor, role))
                 return self._command(parts.path, actor, role, body)
             except Refused as refusal:
