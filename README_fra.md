@@ -62,7 +62,7 @@ Il remplace le matériel qui n'existe pas encore. Une simulation ne constitue ja
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un simulateur à graine de la télémétrie d'un module de puissance, avec défauts, et un modèle d'émetteur à trois étages de puissance, liaison de coupure, signal de vie, verrouillage et capteur de température, avec des latences et des défauts injectés selon un calendrier. Un contrat (version 1) qui exprime observations et commandes comme des données simples, validées des deux côtés, et un contrôleur de référence qui le respecte, de sorte que les scénarios d'intégration n'ont besoin d'aucun autre dépôt (dans le processus ou par un tube). Un banc d'essai avec un émetteur simulé : une machine à états avec superviseur parcourue par huit scénarios, dont l'inhibition RF matérielle qui l'emporte sur toute commande, la perte de télémétrie, un ROS élevé avec réduction de puissance et une charge ouverte qui déclenche un défaut. Un vérificateur de sécurité fait passer chaque scénario sur de nombreuses graines, et une ligne de commande les liste et les exécute. Les paramètres sont dans des fichiers de configuration lus strictement. Rien n'émet et les chiffres sont illustratifs. Avec des tests.
+Un simulateur à graine de la télémétrie d'un module de puissance, avec défauts, et un modèle d'émetteur à trois étages de puissance, liaison de coupure, signal de vie, verrouillage et capteur de température, avec des latences et des défauts injectés selon un calendrier. Un contrat (version 1) qui exprime observations et commandes comme des données simples, validées des deux côtés, et un contrôleur de référence qui le respecte, de sorte que les scénarios d'intégration n'ont besoin d'aucun autre dépôt (dans le processus ou par un tube). Un banc d'essai avec un émetteur simulé : une machine à états avec superviseur parcourue par huit scénarios, dont l'inhibition RF matérielle qui l'emporte sur toute commande, la perte de télémétrie, un ROS élevé avec réduction de puissance et une charge ouverte qui déclenche un défaut. Un vérificateur de sécurité fait passer chaque scénario sur de nombreuses graines, et une ligne de commande les liste et les exécute. Les paramètres sont dans des fichiers de configuration lus strictement. Rien n'émet et les chiffres sont illustratifs. Avec des tests. Il comporte aussi un équipement complet simulé avec des scénarios de panne (entrées audio, multiplex DAB, RDS, chaîne d'émission, protections de l'amplificateur et de l'alimentation, référence de temps), que l'on peut servir sur cet ordinateur avec les routes HTTP et les sujets MQTT des contrats du serveur et comparer de bout en bout avec SYNWAVE-SERVER, ainsi que des tests d'acceptation en boîte noire du serveur. Aucune route n'arme ni n'émet.
 
 ## 📸 Captures d'écran
 
@@ -91,7 +91,7 @@ Sortie réelle des commandes affichées, dessinée en image par `tools/screensho
 | Élément | État |
 |---|---|
 | Ossature, tests et CI | 🟡 |
-| Fonctions | 💡 |
+| Fonctions | 🟡 |
 | Validation sur matériel réel | 🔴 |
 
 🟡 commencé, 💡 prévu, 🔴 non fait.

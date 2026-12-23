@@ -62,7 +62,7 @@ Sustituye al hardware que todavía no existe. Una simulación nunca cuenta como 
 
 ## 🔧 Qué hay hoy
 
-Un simulador con semilla de la telemetría de un módulo de potencia, con fallos, y un modelo de transmisor con tres etapas de potencia, enlace de silenciado, latido, enclavamiento y sensor de temperatura, con latencias y fallos inyectados según un calendario. Un contrato (versión 1) que expresa observaciones y órdenes como datos simples, validados en ambos lados, y un controlador de referencia que lo cumple, de modo que los escenarios de integración no necesitan ningún otro repositorio (en proceso o por una tubería). Un banco de pruebas con un transmisor simulado: una máquina de estados con supervisor recorrida por ocho escenarios, entre ellos la inhibición de RF por hardware que gana a cualquier orden, la pérdida de telemetría, la ROE alta con reducción de potencia y una carga abierta que provoca un fallo. Un comprobador de seguridad pasa cada escenario con muchas semillas y una línea de comandos los lista y ejecuta. Los parámetros están en ficheros de configuración de lectura estricta. Nada transmite y las cifras son ilustrativas. Con pruebas.
+Un simulador con semilla de la telemetría de un módulo de potencia, con fallos, y un modelo de transmisor con tres etapas de potencia, enlace de silenciado, latido, enclavamiento y sensor de temperatura, con latencias y fallos inyectados según un calendario. Un contrato (versión 1) que expresa observaciones y órdenes como datos simples, validados en ambos lados, y un controlador de referencia que lo cumple, de modo que los escenarios de integración no necesitan ningún otro repositorio (en proceso o por una tubería). Un banco de pruebas con un transmisor simulado: una máquina de estados con supervisor recorrida por ocho escenarios, entre ellos la inhibición de RF por hardware que gana a cualquier orden, la pérdida de telemetría, la ROE alta con reducción de potencia y una carga abierta que provoca un fallo. Un comprobador de seguridad pasa cada escenario con muchas semillas y una línea de comandos los lista y ejecuta. Los parámetros están en ficheros de configuración de lectura estricta. Nada transmite y las cifras son ilustrativas. Con pruebas. Tiene además un equipo completo simulado con escenarios de fallo (entradas de audio, múltiplex DAB, RDS, cadena del transmisor, protecciones del amplificador y la alimentación, referencia de tiempo), que se puede servir en este ordenador con las rutas HTTP y los temas MQTT de los contratos del servidor y se compara de extremo a extremo con SYNWAVE-SERVER, y pruebas de aceptación de caja negra del servidor. Ninguna ruta arma ni transmite.
 
 ## 📸 Capturas de pantalla
 
@@ -91,7 +91,7 @@ Salida real de los comandos que se ven, dibujada como imagen por `tools/screensh
 | Elemento | Estado |
 |---|---|
 | Esqueleto, pruebas y CI | 🟡 |
-| Funciones | 💡 |
+| Funciones | 🟡 |
 | Validación en hardware real | 🔴 |
 
 🟡 empezado, 💡 previsto, 🔴 sin hacer.

@@ -62,7 +62,7 @@ Substitui o hardware que ainda não existe. Uma simulação nunca conta como pro
 
 ## 🔧 O que existe hoje
 
-Um simulador com semente da telemetria de um módulo de potência, com falhas, e um modelo de emissor com três andares de potência, ligação de silenciamento, sinal de vida, interbloqueio e sensor de temperatura, com latências e falhas injetadas segundo um calendário. Um contrato (versão 1) que exprime observações e comandos como dados simples, validados nos dois lados, e um controlador de referência que o cumpre, de modo que os cenários de integração não precisam de nenhum outro repositório (no processo ou por um encadeamento). Uma bancada de ensaio com um emissor simulado: uma máquina de estados com supervisor percorrida por oito cenários, entre eles a inibição de RF por hardware que prevalece sobre qualquer comando, a perda de telemetria, a ROE alta com redução de potência e uma carga aberta que provoca uma falha. Um verificador de segurança passa cada cenário por muitas sementes, e uma linha de comandos lista-os e executa-os. Os parâmetros estão em ficheiros de configuração lidos de forma estrita. Nada emite e os números são ilustrativos. Com testes.
+Um simulador com semente da telemetria de um módulo de potência, com falhas, e um modelo de emissor com três andares de potência, ligação de silenciamento, sinal de vida, interbloqueio e sensor de temperatura, com latências e falhas injetadas segundo um calendário. Um contrato (versão 1) que exprime observações e comandos como dados simples, validados nos dois lados, e um controlador de referência que o cumpre, de modo que os cenários de integração não precisam de nenhum outro repositório (no processo ou por um encadeamento). Uma bancada de ensaio com um emissor simulado: uma máquina de estados com supervisor percorrida por oito cenários, entre eles a inibição de RF por hardware que prevalece sobre qualquer comando, a perda de telemetria, a ROE alta com redução de potência e uma carga aberta que provoca uma falha. Um verificador de segurança passa cada cenário por muitas sementes, e uma linha de comandos lista-os e executa-os. Os parâmetros estão em ficheiros de configuração lidos de forma estrita. Nada emite e os números são ilustrativos. Com testes. Tem ainda um equipamento completo simulado com cenários de falha (entradas de áudio, multiplex DAB, RDS, cadeia do emissor, proteções do amplificador e da alimentação, referência de tempo), que pode ser servido neste computador com as rotas HTTP e os tópicos MQTT dos contratos do servidor e comparado de ponta a ponta com o SYNWAVE-SERVER, e testes de aceitação de caixa negra do servidor. Nenhuma rota arma nem emite.
 
 ## 📸 Capturas de ecrã
 
@@ -91,7 +91,7 @@ Saída real dos comandos apresentados, desenhada como imagem por `tools/screensh
 | Item | Estado |
 |---|---|
 | Esqueleto, testes e CI | 🟡 |
-| Funcionalidades | 💡 |
+| Funcionalidades | 🟡 |
 | Validação em hardware real | 🔴 |
 
 🟡 iniciado, 💡 previsto, 🔴 por fazer.

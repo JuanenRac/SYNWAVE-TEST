@@ -62,7 +62,7 @@ Sostituisce l'hardware che non esiste ancora. Una simulazione non vale mai come 
 
 ## 🔧 Cosa c'è oggi
 
-Un simulatore con seme della telemetria di un modulo di potenza, con guasti, e un modello di trasmettitore con tre stadi di potenza, collegamento di silenziamento, battito, interblocco e sensore di temperatura, con latenze e guasti iniettati secondo un calendario. Un contratto (versione 1) che esprime osservazioni e comandi come dati semplici, validati su entrambi i lati, e un controllore di riferimento che lo rispetta, così gli scenari di integrazione non richiedono nessun altro repository (nel processo o tramite una pipe). Un banco di prova con un trasmettitore simulato: una macchina a stati con supervisore percorsa da otto scenari, tra cui l'inibizione RF hardware che prevale su qualsiasi comando, la perdita di telemetria, un ROS alto con riduzione di potenza e un carico aperto che provoca un guasto. Un verificatore di sicurezza fa passare ogni scenario su molti semi, e una riga di comando li elenca ed esegue. I parametri sono in file di configurazione letti in modo rigoroso. Nulla trasmette e i numeri sono illustrativi. Con test.
+Un simulatore con seme della telemetria di un modulo di potenza, con guasti, e un modello di trasmettitore con tre stadi di potenza, collegamento di silenziamento, battito, interblocco e sensore di temperatura, con latenze e guasti iniettati secondo un calendario. Un contratto (versione 1) che esprime osservazioni e comandi come dati semplici, validati su entrambi i lati, e un controllore di riferimento che lo rispetta, così gli scenari di integrazione non richiedono nessun altro repository (nel processo o tramite una pipe). Un banco di prova con un trasmettitore simulato: una macchina a stati con supervisore percorsa da otto scenari, tra cui l'inibizione RF hardware che prevale su qualsiasi comando, la perdita di telemetria, un ROS alto con riduzione di potenza e un carico aperto che provoca un guasto. Un verificatore di sicurezza fa passare ogni scenario su molti semi, e una riga di comando li elenca ed esegue. I parametri sono in file di configurazione letti in modo rigoroso. Nulla trasmette e i numeri sono illustrativi. Con test. Ha inoltre un intero apparato simulato con scenari di guasto (ingressi audio, multiplex DAB, RDS, catena del trasmettitore, protezioni di amplificatore e alimentazione, riferimento di tempo), che si può servire su questo computer con le rotte HTTP e i topic MQTT dei contratti del server e confrontare da un capo all'altro con SYNWAVE-SERVER, e prove di accettazione a scatola nera del server. Nessuna rotta arma o trasmette.
 
 ## 📸 Schermate
 
@@ -91,7 +91,7 @@ Output reale dei comandi mostrati, disegnato come immagine da `tools/screenshots
 | Voce | Stato |
 |---|---|
 | Scheletro, test e CI | 🟡 |
-| Funzioni | 💡 |
+| Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 
 🟡 avviato, 💡 previsto, 🔴 non fatto.

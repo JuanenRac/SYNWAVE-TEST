@@ -1,0 +1,117 @@
+# =============================================================================
+# SYNWAVE - end-to-end tests of a simulated station
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# The current main of SYNWAVE-SERVER, SYNWAVE-SDK and SYNWAVE-STUDIO together, on this runner only. The server works on its
+# simulated subsystem; no secret, no hardware and nothing that transmits.
+name: Station end to end
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  server-and-sdk:
+    name: Server with the Python client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out SYNWAVE-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SERVER
+          ref: main
+          path: synwave-server
+          persist-credentials: false
+      - name: Check out SYNWAVE-SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SDK
+          ref: main
+          path: synwave-sdk
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the server
+        working-directory: synwave-server
+        run: |
+          npm ci
+          npm run build
+      - name: Test the station
+        shell: bash
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+          SYNWAVE_SDK_DIR: ${{ github.workspace }}/synwave-sdk
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p "test_station*.py" -v 2>&1 | tee station.log
+          # A test that skips itself here has checked nothing.
+          ! grep -q "skipped" station.log
+
+  studio:
+    name: Studio with the server and a browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out SYNWAVE-STUDIO
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-STUDIO
+          ref: main
+          path: synwave-studio
+          persist-credentials: false
+      - name: Check out SYNWAVE-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SERVER
+          ref: main
+          path: synwave-server
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the server
+        working-directory: synwave-server
+        run: |
+          npm ci
+          npm run build
+      - name: Build Studio
+        working-directory: synwave-studio
+        run: |
+          npm ci
+          npm run build
+      - name: Test the client of Studio against the server
+        working-directory: synwave-studio
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+        run: npm run test:server
+      - name: Install the browser tests
+        working-directory: synwave-studio/tools/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run the browser tests
+        working-directory: synwave-studio/tools/e2e
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+        run: npx playwright test
