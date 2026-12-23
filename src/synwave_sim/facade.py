@@ -41,6 +41,8 @@ PERMISSIONS = {
     "simulate": ("engineer", "service"),
     # No route of the audit is imitated; the permission is told so that a client offers what the server would.
     "audit": ("administrator", "auditor"),
+    # Nor are the input modules: the simulated equipment has none to authorize.
+    "administer": ("administrator",),
 }
 ERRORS = {
     "INVALID_SCHEMA": (400, False), "PAYLOAD_TOO_LARGE": (413, False), "UNAUTHENTICATED": (401, False),
@@ -81,6 +83,7 @@ class Facade:
     def __init__(self, equipment: Equipment, users: list[tuple[str, str, bytes]]) -> None:
         self.equipment = equipment
         self.users = users
+        self.services: list[str] = []  # the services of the unit that are present; only the MQTT feed is imitated
         self.lock = threading.RLock()
         self._done: dict[str, tuple[str, int, dict[str, Any]]] = {}
 
@@ -140,7 +143,12 @@ class Facade:
         if path == "/api/v1/system":
             return {"health": equipment.health(), "transmitter": equipment.transmitter_view(), "config_generation": 0, "simulated": True}
         if path == "/api/v1/capabilities":
-            return {"simulated": True, "evidence": "simulator", "transmit": "never", "simulator_control": True}
+            # What is present, so that a client offers no more than that; null is a figure that is not known.
+            return {
+                "simulated": True, "evidence": "simulator", "transmit": "never", "simulator_control": True,
+                "arm": False, "modes": ["SIMULATION"], "dac_module": None, "max_carriers": {"fm": None, "dab": None},
+                "pa": False, "analyzer": False, "pair": False, "input_modules": [], "services": list(self.services),
+            }
         if path == "/api/v1/transmitter":
             return equipment.transmitter_view()
         if path == "/api/v1/telemetry":
@@ -233,6 +241,7 @@ class MqttFeed:
         self.client = Publisher(host, port, f"synwave-test-{facade.equipment.boot_id[:8]}", will)
         self._events: list[dict[str, Any]] = []
         facade.equipment.listeners.append(self._events.append)
+        facade.services.append("mqtt")
         self._send("status", mqtt_status(), 1, True)
 
     def _send(self, topic: str, message: Any, qos: int, retain: bool = False) -> None:

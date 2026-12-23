@@ -65,6 +65,24 @@ class OrderTest(unittest.TestCase):
         self.assertNotIn("SIGNAL_READY", equipment.blockers())
         self.assertTrue(equipment.radiating())
 
+    def test_the_state_to_show_never_calls_a_prepared_unit_disarmed(self):
+        def shown(equipment):
+            view = equipment.transmitter_view()
+            return view["canonical_state"], view["reason"]
+
+        equipment = Equipment()
+        equipment.run(5)
+        self.assertEqual(shown(equipment), ("DISARMED_READY", "NO_CONFIG"))
+        equipment.start()
+        equipment.run(100)
+        self.assertEqual(shown(equipment), ("ARMED_MUTED", None))
+        equipment.on_air()
+        self.assertEqual(shown(equipment), ("TX_ACTIVE", None))
+        equipment = Equipment()
+        equipment.inject("link_lost")
+        equipment.run(20)
+        self.assertEqual(shown(equipment), ("DISCOVERY", None))
+
     def test_on_air_radiates_and_stop_takes_it_off(self):
         equipment = on_air()
         self.assertTrue(equipment.radiating())
