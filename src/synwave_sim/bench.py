@@ -14,7 +14,7 @@ illustrative and a pass here is never proof of RF behaviour. The rules the simul
 * a reading that did not arrive is unavailable, never zero; after too many missing steps the output is muted and stays
   muted until the operator disarms and arms again;
 * a high standing-wave ratio (VSWR, ROE in Spanish) first folds the power back, then trips a fault that only a reset
-  with a good load clears.
+  with a good load clears; an inhibit that comes and goes does not clear it.
 """
 from __future__ import annotations
 
@@ -238,6 +238,8 @@ class SimulatedTransmitter:
         self._missing = 0
         self._recovered = 0
         self._telemetry_was_lost = False
+        #: A tripped fault is remembered through an inhibit: only a reset clears it.
+        self._fault_latched = False
 
     def step(self, step: int, command: str | None, inhibit: bool, telemetry_ok: bool, measured_vswr: float, events: list[Event]) -> float:
         """Advance one step; returns the output power in watts. The inhibit is looked at first and the command last."""
@@ -256,8 +258,8 @@ class SimulatedTransmitter:
                 log("command_refused", f"{command}: inhibited")
             return 0.0
         if self.state == INHIBITED:
-            self.state = DISARMED
-            log("inhibit_released", "back to DISARMED; arm and transmit again to go on")
+            self.state = FAULT if self._fault_latched else DISARMED
+            log("inhibit_released", "the fault stays; reset it" if self._fault_latched else "back to DISARMED; arm and transmit again to go on")
 
         # 2. Telemetry: a missing reading is counted; too many mute the output and the state is kept until the operator starts over.
         if telemetry_ok:
@@ -283,6 +285,7 @@ class SimulatedTransmitter:
         if telemetry_ok and self.state == TRANSMITTING:
             if measured_vswr >= config.trip_vswr:
                 self.state = FAULT
+                self._fault_latched = True
                 self.folded_back = False
                 log("vswr_trip", f"vswr {measured_vswr:.2f} >= {config.trip_vswr}")
             elif not self.folded_back and measured_vswr >= config.foldback_vswr:
@@ -329,6 +332,7 @@ class SimulatedTransmitter:
         elif command == "reset":
             if state == FAULT and telemetry_ok and measured_vswr <= self.config.reset_max_vswr:
                 self.state = DISARMED
+                self._fault_latched = False
                 log("fault_reset", "back to DISARMED")
                 return
         log("command_refused", f"{command}: not allowed in {state}")
@@ -360,6 +364,35 @@ def run(scenario: Scenario | str, seed: int = 1, config: BenchConfig | None = No
     return report
 
 
+def random_scenario(seed: int, steps: int = 60) -> Scenario:
+    """A scenario made up from a seed: operator commands in any order, inhibit and telemetry windows and a moving load."""
+    generator = random.Random(seed)
+    commands = {step: generator.choice(COMMANDS) for step in range(steps) if generator.random() < 0.35}
+
+    def window() -> tuple[int, int] | None:
+        if generator.random() < 0.3:
+            return None
+        first = generator.randrange(steps)
+        return first, first + generator.randrange(8)
+
+    points = sorted(generator.sample(range(steps), generator.randrange(1, 6)))
+    load = tuple((step, generator.choice((1.0, 1.1, 1.4, 1.9, 2.4, 2.9, 3.5, 6.0))) for step in points)
+    return Scenario(f"random_{seed}", "Made up from a seed.", steps, commands, window(), window(), load)
+
+
+def sweep(seeds: int = 20, config: BenchConfig | None = None) -> list[str]:
+    """Every fixed scenario with seeds 1..n, and n made-up scenarios; returns the broken rules, empty when none."""
+    if seeds < 1:
+        raise ValueError("at least one seed")
+    config = config or load_config()
+    found: list[str] = []
+    for seed in range(1, seeds + 1):
+        for scenario in (*SCENARIOS.values(), random_scenario(seed)):
+            report = run(scenario, seed, config)
+            found += [f"{scenario.name} seed {seed}: {text}" for text in safety_violations(report, config)]
+    return found
+
+
 def safety_violations(report: Report, config: BenchConfig | None = None) -> list[str]:
     """The rules every scenario has to keep; an empty list means none was broken."""
     config = config or load_config()
@@ -384,6 +417,13 @@ def safety_violations(report: Report, config: BenchConfig | None = None) -> list
         if previous is not None and previous.state in (MUTED, FAULT) and reading.state in (ARMED, TRANSMITTING):
             found.append(f"step {reading.step}: restarted from {previous.state} without a disarm or reset")
         previous = reading
+    tripped = sorted((e.step, e.name) for e in report.events if e.name in ("vswr_trip", "fault_reset"))
+    latched = False
+    for reading in report.readings:
+        while tripped and tripped[0][0] <= reading.step:
+            latched = tripped.pop(0)[1] == "vswr_trip"
+        if latched and reading.state not in (FAULT, INHIBITED):
+            found.append(f"step {reading.step}: {reading.state} with a fault that was never reset")
     if not report.simulated or report.evidence != "simulator":
         found.append("the report does not say it is a simulation")
     return found

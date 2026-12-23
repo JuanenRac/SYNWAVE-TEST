@@ -7,6 +7,9 @@
 
 python -m synwave_sim bench [scenario] [seed]: runs a simulated-transmitter scenario and prints its events and readings,
 one JSON object per line; without a scenario it lists them. Nothing transmits: these are numbers.
+
+python -m synwave_sim sweep [seeds]: runs every scenario and as many made-up ones with that many seeds (20 by default)
+and prints the broken safety rules; exit 1 when there is one.
 """
 import json
 import sys
@@ -16,6 +19,16 @@ from synwave_sim.amplifier import simulate
 
 
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "sweep":
+        if len(argv) > 2 or (len(argv) == 2 and not (argv[1].isascii() and argv[1].isdigit() and 1 <= int(argv[1]) <= 10_000)):
+            print("usage: sweep [seeds from 1 to 10000]", file=sys.stderr)
+            return 2
+        seeds = int(argv[1]) if len(argv) == 2 else 20
+        found = bench.sweep(seeds)
+        for text in found:
+            print(text, file=sys.stderr)
+        print(json.dumps({"seeds": seeds, "violations": len(found), "simulated": True}))
+        return 1 if found else 0
     if argv and argv[0] == "bench":
         if len(argv) == 1:
             for name, scenario in bench.SCENARIOS.items():
