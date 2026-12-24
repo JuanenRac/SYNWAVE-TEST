@@ -8,7 +8,8 @@ be tested against equipment faults the server cannot make by itself.
 
 It is a stand-in for the server, not a part of it: it serves the routes to read the state, to ask for a mute, to
 acknowledge and clear alarms and to inject faults. As in the contract, no route arms or transmits. The one extra route,
-GET /api/v1/sim/equipment, tells what only the simulator knows. It listens on 127.0.0.1 only and speaks plain HTTP.
+GET /api/v1/sim/equipment, tells what only the simulator knows, and
+GET /api/v1/sim/readings gives the fans, supplies, consumption, temperatures, clock, FM and DAB readings. It listens on 127.0.0.1 only and speaks plain HTTP.
 
 The tokens come from a file in the format of the security file of the server.
 """
@@ -27,6 +28,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from synwave_sim.equipment import Equipment, Refused
+from synwave_sim.equipment_scenarios import SCENARIOS, give
 from synwave_sim.mqttlite import Message, Publisher
 
 SERVICE = "SYNWAVE-TEST"
@@ -160,6 +162,8 @@ class Facade:
             return equipment.events_after(query.get("boot_id", [None])[0], int(raw) if re.fullmatch(r"[0-9]{1,15}", raw) else None)
         if path == "/api/v1/sim/equipment":
             return equipment.status()
+        if path == "/api/v1/sim/readings":
+            return equipment.readings()
         raise Refused("NOT_FOUND", "There is no such resource.")
 
     def _route(self, path: str, parameters: dict[str, Any]) -> tuple[str, str, Any]:
@@ -302,10 +306,14 @@ def http_server(facade: Facade, port: int = 0) -> ThreadingHTTPServer:
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def serve(security_file: str, port: int = 8471, mqtt: tuple[str, int] | None = None, stop: threading.Event | None = None) -> None:
-    """Run the simulator until `stop` is set or the program is interrupted. Nothing arms or transmits."""
+def serve(security_file: str, port: int = 8471, mqtt: tuple[str, int] | None = None, stop: threading.Event | None = None,
+          scenario: str | None = None, seed: int | None = None) -> None:
+    """Run the simulator until `stop` is set or the program is interrupted. No request arms or transmits; a scenario
+    named by whoever starts the program gives its own simulated orders."""
     stop = stop or threading.Event()
-    facade = Facade(Equipment(wall=lambda: datetime.now(timezone.utc)), load_tokens(security_file))
+    script = SCENARIOS[scenario] if scenario else None
+    equipment = Equipment(seed=seed, dab=script.dab if script else True, wall=lambda: datetime.now(timezone.utc))
+    facade = Facade(equipment, load_tokens(security_file))
     server = http_server(facade, port)
     threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
     feed = None
@@ -313,8 +321,14 @@ def serve(security_file: str, port: int = 8471, mqtt: tuple[str, int] | None = N
         if mqtt:
             feed = MqttFeed(facade, *mqtt)
         print(f"simulated equipment on http://127.0.0.1:{server.server_address[1]} (transmit inhibited)", flush=True)
+        step = 0
         while not stop.wait(facade.equipment.period_ms / 1000):
-            facade.tick()
+            step += 1
+            with facade.lock:
+                for at, order, arguments in script.orders if script else ():
+                    if at == step:
+                        give(equipment, order, arguments)
+                facade.tick()
             if feed:
                 feed.publish()
     except KeyboardInterrupt:

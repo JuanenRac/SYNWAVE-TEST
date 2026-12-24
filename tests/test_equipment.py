@@ -181,7 +181,7 @@ class ProgrammeTest(unittest.TestCase):
 
     def test_the_multiplex_keeps_its_capacity(self):
         equipment = Equipment()
-        equipment.add_service("big", 60)
+        equipment.add_service("big", 768)
         with self.assertRaises(Refused):
             equipment.add_service("more", 1)
         for bad in ("", "big"):
@@ -318,7 +318,7 @@ class ConfigTest(unittest.TestCase):
                 load_equipment_config(path)
         with self.assertRaises(ConfigError):
             load_equipment_config(overrides={"none": {}})
-        self.assertEqual(load_equipment_config(overrides={"mux": {"capacity_units": 40}})["mux"]["capacity_units"], 40)
+        self.assertEqual(load_equipment_config(overrides={"mux": {"capacity_units": 60}})["mux"]["capacity_units"], 60)
 
 
 class CommandLineTest(unittest.TestCase):

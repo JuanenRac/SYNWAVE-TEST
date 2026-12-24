@@ -13,14 +13,20 @@ and prints the broken safety rules; exit 1 when there is one.
 
 python -m synwave_sim equipment [scenario|sweep] [seed|seeds]: the same for the whole simulated equipment.
 
-python -m synwave_sim serve <security file> [port] [mqtt host:port]: the simulated equipment behind the HTTP and MQTT
-contracts of the server, on this computer, until interrupted.
+python -m synwave_sim serve <security file> [port] [mqtt host:port] [--scenario name] [--seed n]: the simulated equipment
+behind the HTTP and MQTT contracts of the server, on this computer, until interrupted.
+
+python -m synwave_sim feed [scenario] [seed] [--steps n] [--realtime]: one JSON line per step with the state, the new
+events, the telemetry, the active alarms and all readings, so that a program can consume the simulator without any
+network. Every line says it is simulated. The default scenario is on_air.
 """
 import json
 import sys
+import time
 
 from synwave_sim import bench, equipment_scenarios, facade
 from synwave_sim.amplifier import simulate
+from synwave_sim.equipment import Equipment
 
 
 def _number(text: str, most: int) -> int | None:
@@ -52,14 +58,61 @@ def _equipment(argv: list[str]) -> int:
     return 1 if violations else 0
 
 
+def _option(argv: list[str], name: str) -> tuple[list[str], str | None]:
+    """The arguments without `name value`, and the value; an option without a value stays and is refused as usage."""
+    if name in argv and argv.index(name) + 1 < len(argv):
+        at = argv.index(name)
+        return argv[:at] + argv[at + 2:], argv[at + 1]
+    return argv, None
+
+
+def _feed(argv: list[str]) -> int:
+    realtime = "--realtime" in argv
+    argv, steps_text = _option([a for a in argv if a != "--realtime"], "--steps")
+    name = argv[0] if argv else "on_air"
+    seed = _number(argv[1], 10**9) if len(argv) > 1 else 1
+    scenario = equipment_scenarios.SCENARIOS.get(name)
+    steps = _number(steps_text, 1_000_000) if steps_text is not None else (scenario.steps if scenario else 0)
+    if len(argv) > 2 or scenario is None or seed is None or steps is None:
+        print("usage: feed [scenario] [seed] [--steps n] [--realtime]", file=sys.stderr)
+        return 2
+    equipment = Equipment(seed=seed, dab=scenario.dab)
+    events: list[dict] = []
+    equipment.listeners.append(events.append)
+    try:
+        for step in range(1, steps + 1):
+            for at, order, arguments in scenario.orders:
+                if at == step:
+                    equipment_scenarios.give(equipment, order, arguments)
+            equipment.tick()
+            print(json.dumps({
+                "simulated": True, "scenario": name, "seed": seed, "step": step, "state": equipment.state,
+                "events": events, "telemetry": equipment.telemetry(),
+                "alarms": [a for a in equipment.alarms.values() if a["active"]],
+                "transmitter": equipment.transmitter_view(), "readings": equipment.readings(),
+            }), flush=True)
+            events.clear()
+            if realtime:
+                time.sleep(equipment.period_ms / 1000)
+    except (KeyboardInterrupt, BrokenPipeError):
+        pass
+    return 0
+
+
 def _serve(argv: list[str]) -> int:
+    argv, scenario = _option(argv, "--scenario")
+    argv, seed_text = _option(argv, "--seed")
+    seed = None if seed_text is None else _number(seed_text, 10**9)
+    if (scenario is not None and scenario not in equipment_scenarios.SCENARIOS) or (seed_text is not None and seed is None):
+        print("usage: serve <security file> [port] [mqtt host:port] [--scenario name] [--seed n]", file=sys.stderr)
+        return 2
     port = _number(argv[1], 65535) if len(argv) > 1 else 8471
     host, _, mqtt_port = argv[2].rpartition(":") if len(argv) > 2 else ("", "", "")
     if not 1 <= len(argv) <= 3 or port is None or (len(argv) > 2 and (not host or _number(mqtt_port, 65535) is None)):
-        print("usage: serve <security file> [port] [mqtt host:port]", file=sys.stderr)
+        print("usage: serve <security file> [port] [mqtt host:port] [--scenario name] [--seed n]", file=sys.stderr)
         return 2
     try:
-        facade.serve(argv[0], port, (host, int(mqtt_port)) if host else None)
+        facade.serve(argv[0], port, (host, int(mqtt_port)) if host else None, scenario=scenario, seed=seed)
     except (OSError, ValueError) as error:
         print(f"cannot start: {error}", file=sys.stderr)
         return 1
@@ -69,6 +122,8 @@ def _serve(argv: list[str]) -> int:
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "equipment":
         return _equipment(argv[1:])
+    if argv and argv[0] == "feed":
+        return _feed(argv[1:])
     if argv and argv[0] == "serve":
         return _serve(argv[1:])
     if argv and argv[0] == "sweep":

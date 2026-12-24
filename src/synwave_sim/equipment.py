@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from synwave_sim.equipment_config import Config, load_equipment_config
+from synwave_sim.instruments import CATALOG_VERSION, Instruments
 
 SOURCE_ID = "simulator"
 EVENTS_KEPT = 1000
@@ -34,7 +35,8 @@ SHARED_FAULTS = (
 EQUIPMENT_FAULTS = (
     "audio_main_silence", "audio_backup_silence", "dab_input_lost", "rds_fault", "high_vswr", "open_load",
     "forward_overpower", "cooling_failure", "supply_undervoltage", "supply_overvoltage", "supply_overcurrent",
-    "supply_no_start", "pa_sensor_lost", "pa_sensor_impossible", "interlock_open",
+    "supply_no_start", "pa_sensor_lost", "pa_sensor_impossible", "interlock_open", "fan_failure", "fan_slow",
+    "aux_supply_fault", "frequency_drift", "fm_overdeviation", "fm_pilot_lost", "eti_errors", "edi_loss", "tist_lost",
 )
 FAULTS = SHARED_FAULTS + EQUIPMENT_FAULTS
 
@@ -57,6 +59,14 @@ ALARMS = {
     "AUDIO_ALL_SILENT": ("ERROR", False),
     "DAB_INPUT_LOST": ("ERROR", False),
     "RDS_FAULT": ("WARNING", False),
+    "FAN_FAILURE": ("WARNING", False),
+    "AUX_SUPPLY_VOLTAGE": ("ERROR", False),
+    "REFERENCE_FREQUENCY": ("WARNING", False),
+    "FM_OVERDEVIATION": ("WARNING", False),
+    "FM_PILOT_LOST": ("ERROR", False),
+    "DAB_ETI_ERRORS": ("ERROR", False),
+    "DAB_EDI_LOSS": ("WARNING", False),
+    "DAB_TIST_LOST": ("ERROR", False),
 }
 
 TRANSITIONS = {
@@ -145,7 +155,7 @@ class Equipment:
         self._prepare_steps = 0
         self._sensor_missing = 0
         self.reference_lost_at: str | None = None
-        self._reference_lost_step: int | None = None
+        self.reference_lost_step: int | None = None
         self._holdover_from: int | None = None
         self.audio = {"active": "main", "levels": {"main": None, "backup": None}}
         self._silent = {"main": 0, "backup": 0}
@@ -158,6 +168,7 @@ class Equipment:
         self._sample: dict[str, Any] = {}
         self._sampled_step = 0
         self._telemetry_sequence = 0
+        self.instruments = Instruments(self)
         self._update_plant()
         self._update_audio()
         self._take_sample()
@@ -224,7 +235,7 @@ class Equipment:
             raise Refused("BUSY", "Without fresh telemetry the cause cannot be verified.")
         if not alarm["latched"] or not self._gone(alarm["code"]):
             raise Refused("INTERLOCK_OPEN", "The cause of the fault is still there.")
-        if alarm["code"] == "CLOCK_HOLDOVER_LIMIT" and self._reference_lost_step is not None:
+        if alarm["code"] == "CLOCK_HOLDOVER_LIMIT" and self.reference_lost_step is not None:
             self._holdover_from = self.step  # FM only: a person starts a new period
         self._close(alarm["code"])
         if self.state == "FAULT_MUTED" and not any(a["active"] and a["severity"] == "CRITICAL" for a in self.alarms.values()):
@@ -275,6 +286,7 @@ class Equipment:
             self._move("STOPPED")
         self._update_plant()
         self._update_audio()
+        self.instruments.advance()
         if "link_lost" not in self.faults:
             self._take_sample()
         self._protect()
@@ -390,6 +402,17 @@ class Equipment:
             })
         return readings
 
+    def readings(self) -> dict[str, Any]:
+        """The quantities of the catalog of SYNWAVE-CORE and the FM and DAB snapshots, as last read. All simulated."""
+        age = self.age_ms()
+        stale = age > self.freshness_ms
+        raw = self._sample["readings"]
+        stamp = {"timestamp": self._sample["timestamp"], "sequence": self._telemetry_sequence, "stale": stale,
+                 "source_id": SOURCE_ID}
+        return {"simulated": True, "origin": "SIMULATED", "catalog_version": CATALOG_VERSION, "age_ms": age,
+                "telemetry": self.instruments.telemetry(raw, age_ms=age, **stamp),
+                "fm": self.instruments.fm_snapshot(raw, **stamp), "dab": self.instruments.dab_snapshot(raw, **stamp)}
+
     def status(self) -> dict[str, Any]:
         """What only the simulator tells: audio, multiplex, RDS, stages and drive. It is not part of the API contract."""
         return {
@@ -397,7 +420,7 @@ class Equipment:
             "audio": {"active": self.audio["active"], "levels_dbfs": dict(self.audio["levels"])},
             "multiplex": {
                 "capacity_units": self.config["mux"]["capacity_units"], "used_units": sum(self.services.values()),
-                "services": [{"name": name, "units": units, "input": "LOST" if self._service_lost(name) else "PRESENT"}
+                "services": [{"name": name, "units": units, "input": "LOST" if self.service_lost(name) else "PRESENT"}
                              for name, units in self.services.items()],
             },
             "rds": {**self.rds, "injecting": self.rds["enabled"] and "rds_fault" not in self.faults},
@@ -500,6 +523,8 @@ class Equipment:
         target = pa["temperature_ambient_c"] + pa["temperature_rise_c"] * level
         if "cooling_failure" in self.faults and self.stages["pa"]:
             target = pa["temperature_trip_c"] + 20
+        elif "fan_failure" in self.faults:  # full power goes on while the temperature allows it
+            target += self.config["fans"]["failure_rise_c"] * level
         plant["temperature_c"] += (target - plant["temperature_c"]) * pa["temperature_alpha"]
         plant["current_a"] = (0.2 + supply["current_max_a"] * 0.6 * level) if rail else 0.0
         if rail and "supply_overcurrent" in self.faults:
@@ -526,10 +551,11 @@ class Equipment:
         plant = self.plant
         pa_bad = "UNAVAILABLE" if "pa_sensor_lost" in self.faults else None
         power_bad = pa_bad or ("OUT_OF_RANGE" if "pa_sensor_impossible" in self.faults else None)
-        self._sample = {"timestamp": self._stamp(), "metrics": {
-            "sim.exciter.temperature": (round(41.5 + self._noise(0.2), 2), "degC", "SENSOR_FAULT" if "sensor_fault" in self.faults else None),
+        readings = self.instruments.read()
+        self._sample = {"timestamp": self._stamp(), "readings": readings, "metrics": {
+            "sim.exciter.temperature": (readings["temperatures"]["exciter"], "degC", "SENSOR_FAULT" if "sensor_fault" in self.faults else None),
             "sim.supply.voltage": (round(plant["voltage_v"], 2), "V", None),
-            "sim.fan.speed": (0.0 if "cooling_failure" in self.faults else 2400.0, "rpm", None),
+            "sim.fan.speed": (round(sum(f["speed_rpm"] for f in readings["fans"]) / len(readings["fans"]), 0), "rpm", None),
             "sim.supply.current": (round(plant["current_a"], 2), "A", None),
             "sim.pa.temperature": (round(plant["temperature_c"], 2), "degC", pa_bad),
             "sim.pa.forward_power": (round(plant["forward_w"], 3), "W", power_bad),
@@ -596,12 +622,12 @@ class Equipment:
 
     def _update_reference(self) -> None:
         lost = "reference_lost" in self.faults
-        if lost and self._reference_lost_step is None:
-            self._reference_lost_step = self._holdover_from = self.step
+        if lost and self.reference_lost_step is None:
+            self.reference_lost_step = self._holdover_from = self.step
             self.reference_lost_at = self._stamp()
             self._emit("REFERENCE_LOST", "WARNING")
-        elif not lost and self._reference_lost_step is not None:
-            self._reference_lost_step = self._holdover_from = self.reference_lost_at = None
+        elif not lost and self.reference_lost_step is not None:
+            self.reference_lost_step = self._holdover_from = self.reference_lost_at = None
             self._emit("REFERENCE_RECOVERED", "INFO")
         if self.state == "TX_ACTIVE" and self.holdover_remaining_s(dab=bool(self.services)) == 0:
             self._raise("CLOCK_HOLDOVER_LIMIT")
@@ -614,7 +640,7 @@ class Equipment:
             return self.holdover_remaining_s(dab=bool(self.services)) != 0
         return not self.services and self.holdover_remaining_s(dab=False) != 0
 
-    def _service_lost(self, name: str) -> bool:
+    def service_lost(self, name: str) -> bool:
         return "dab_input_lost" in self.faults and name == next(iter(self.services), None)
 
     def _watch_mute(self) -> None:
@@ -650,7 +676,7 @@ class Equipment:
             "PA_OVER_TEMPERATURE": lambda: self.plant["temperature_c"] <= pa["temperature_release_c"],
             "PA_SENSOR": lambda: not self.faults & {"pa_sensor_lost", "pa_sensor_impossible"},
             "SUPPLY_VOLTAGE": lambda: not self.faults & {"supply_undervoltage", "supply_overvoltage", "supply_no_start"},
-            "CLOCK_HOLDOVER_LIMIT": lambda: self._reference_lost_step is None or not self.services,
+            "CLOCK_HOLDOVER_LIMIT": lambda: self.reference_lost_step is None or not self.services,
         }
         return checks.get(code, lambda: True)()
 
@@ -669,6 +695,15 @@ class Equipment:
             "AUDIO_ALL_SILENT": all(quiet.values()),
             "DAB_INPUT_LOST": "dab_input_lost" in self.faults and bool(self.services),
             "RDS_FAULT": "rds_fault" in self.faults and self.rds["enabled"],
+            "FAN_FAILURE": bool(self.faults & {"fan_failure", "fan_slow", "cooling_failure"})
+            and any(f["state"] in ("stopped", "slow") for f in self.instruments.fans()),
+            "AUX_SUPPLY_VOLTAGE": "aux_supply_fault" in self.faults,
+            "REFERENCE_FREQUENCY": "frequency_drift" in self.faults,
+            "FM_OVERDEVIATION": "fm_overdeviation" in self.faults and self.stages["exciter"],
+            "FM_PILOT_LOST": "fm_pilot_lost" in self.faults and self.stages["exciter"],
+            "DAB_ETI_ERRORS": "eti_errors" in self.faults and bool(self.services),
+            "DAB_EDI_LOSS": "edi_loss" in self.faults and bool(self.services),
+            "DAB_TIST_LOST": "tist_lost" in self.faults and bool(self.services),
         }
         for code, holds in conditions.items():
             if holds:

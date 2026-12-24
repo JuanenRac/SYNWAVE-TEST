@@ -19,8 +19,9 @@ DEFAULT_PATH = Path(__file__).with_name("equipment.json")
 INTEGERS = {
     "seed", "period_ms", "freshness_ms", "mute_confirm_ms", "silence_ticks", "return_ticks", "capacity_units",
     "default_service_units", "foldback_min_percent", "foldback_step_percent", "reading_stale_ticks", "ramp_ticks",
-    "rail_timeout_ticks",
+    "rail_timeout_ticks", "count",
 }
+TEXTS = {"ensemble_id", "ensemble_label", "block"}
 Config = dict[str, dict[str, float]]
 
 
@@ -49,6 +50,16 @@ def _check(c: Config) -> None:
         "supply: the voltage must be inside its window": 0 < supply["voltage_min_v"] < supply["voltage_v"] < supply["voltage_max_v"],
         "supply: the rail must have time to come up": 1 <= supply["ramp_ticks"] < supply["rail_timeout_ticks"],
         "reference: the periods must not be negative": min(c["reference"].values()) >= 0,
+        "fans: between 1 and 16, turning when commanded":
+            1 <= c["fans"]["count"] <= 16 and c["fans"]["max_rpm"] > 0 and 0 < c["fans"]["minimum_percent"] <= 100,
+        "fans.slow_factor must be between 0 and 0.8": 0 < c["fans"]["slow_factor"] < 0.8,
+        "mains: voltages and efficiencies must be positive":
+            c["mains"]["voltage_v"] > c["mains"]["noise_v"] >= 0 and c["mains"]["carrier_voltage_v"] > 0
+            and 0 < c["mains"]["efficiency"] <= 1 and 0 < c["mains"]["carrier_efficiency"] <= 1,
+        "rails.fault_factor must be below 1": 0 < c["rails"]["fault_factor"] < 1,
+        "mux: DAB mode I has 864 capacity units": c["mux"]["capacity_units"] <= 864,
+        "fm: the deviations must be positive and fit in the limit":
+            0 < c["fm"]["pilot_deviation_khz"] + c["fm"]["rds_deviation_khz"] + c["fm"]["audio_deviation_khz"] <= c["fm"]["deviation_limit_khz"],
     }
     for message, held in rules.items():
         if not held:
@@ -69,6 +80,10 @@ def load_equipment_config(path: Path | str | None = None, overrides: dict[str, d
         if not isinstance(raw[section], dict) or set(raw[section]) != set(keys):
             raise ConfigError(f"{section} holds exactly {', '.join(keys)}")
         for name, value in raw[section].items():
+            if name in TEXTS:
+                if not isinstance(value, str) or not value:
+                    raise ConfigError(f"{section}.{name} must be a text")
+                continue
             number = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
             if not number or (name in INTEGERS and not isinstance(value, int)):
                 raise ConfigError(f"{section}.{name} must be {'a whole' if name in INTEGERS else 'a finite'} number")
