@@ -148,6 +148,11 @@ class SignInTest(Journey):
             self.assertEqual(self.station.call("GET", "/api/v1/me", token=session)[0], 401)
 
 
+# Without a carrier (the server is not told to pretend one) and with EDI off, as from the factory, these have no figure.
+UNREAD_AT_REST = {"pa.vswr", "pa.efficiency", "pa.input_level", "frequency.carrier_error", "frequency.output_level", "dab.mer",
+                  "dab.edi_lost_packets"}
+
+
 @unittest.skipUnless(SERVER_DIR, SKIP)
 class StatusAndConfigurationTest(Journey):
     def test_the_status_of_a_station_at_rest(self):
@@ -157,7 +162,15 @@ class StatusAndConfigurationTest(Journey):
                          {"state": "STOPPED", "rf_condition": "MUTED", "transmit": "inhibited"})
         self.assertEqual(self.station.read("/api/v1/capabilities")["transmit"], "never")
         readings = self.station.read("/api/v1/telemetry")["readings"]
-        self.assertTrue(readings and all(reading["quality"] == "VALID" for reading in readings), readings)
+        # At rest and with no carrier some quantities cannot be read: exactly those, without a value. The rest are valid.
+        unread = {reading["metric_id"] for reading in readings if reading["quality"] != "VALID"}
+        self.assertEqual(unread, UNREAD_AT_REST, readings)
+        for reading in readings:
+            self.assertEqual(reading["origin"], "SIMULATED", reading)
+            if reading["metric_id"] in UNREAD_AT_REST:
+                self.assertEqual((reading["quality"], reading["value"]), ("UNAVAILABLE", None), reading)
+            else:
+                self.assertIsInstance(reading["value"], (int, float), reading)
 
     def test_a_configuration_change_from_start_to_end(self):
         self.assertEqual(refusal(self.station.order("/api/v1/config-transactions", "operator", "config.create", "config",

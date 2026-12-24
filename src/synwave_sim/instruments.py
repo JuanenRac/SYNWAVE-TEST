@@ -267,7 +267,8 @@ class Instruments:
         add("pa.efficiency", round(min(100.0, plant["forward_w"] / dc_power * 100), 2) if raw["radiating"] and dc_power else None,
             "%", "1", rf_bad)
         add("pa.input_level", None if drive_db is None else round(-10.0 + drive_db, 2), "dBm", "1", pa_bad)
-        add("pa.module_temperature", round(plant["temperature_c"], 2), "degC", "1", pa_bad)
+        add("pa.module_temperature", round(plant["temperature_c"], 2), "degC", "1",
+            pa_bad or ("SENSOR_FAULT" if "sensor_fault" in faults else None))
         add("pa.heatsink_temperature", raw["temperatures"]["heatsink"], "degC")
 
         supply = config["supply"]
@@ -330,12 +331,13 @@ class Instruments:
 
     def telemetry(self, raw: dict[str, Any], *, timestamp: str, sequence: int, age_ms: int, stale: bool,
                   source_id: str) -> list[dict[str, Any]]:
-        """One document per quantity, as the `telemetry` schema. Only a valid reading carries a value."""
+        """One document per quantity, as the `telemetry` schema. A faulty or missing reading carries no value; an old one
+        keeps the last value, marked as stale, as the server does."""
         documents = []
         for metric, instance, value, unit, bad in self.quantities(raw):
             quality = bad or ("STALE" if stale else "VALID")
-            document = {"schema_version": "0.1", "metric_id": metric, "source_id": source_id, "origin": ORIGIN,
-                        "value": value if quality == "VALID" else None, "unit": unit, "quality": quality,
+            document = {"schema_version": "0.2", "metric_id": metric, "source_id": source_id, "origin": ORIGIN,
+                        "value": value if quality in ("VALID", "STALE") else None, "unit": unit, "quality": quality,
                         "timestamp": timestamp, "sequence": sequence, "age_ms": age_ms,
                         "sample_period_ms": self.equipment.period_ms}
             if instance is not None:

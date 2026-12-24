@@ -390,28 +390,22 @@ class Equipment:
         return view
 
     def telemetry(self) -> list[dict[str, Any]]:
+        """One document for each quantity of the catalog of SYNWAVE-CORE, as the server gives them. All simulated."""
         age = self.age_ms()
-        readings = []
-        for metric, (value, unit, bad) in self._sample["metrics"].items():
-            quality = bad or ("STALE" if age > self.freshness_ms else "VALID")
-            readings.append({
-                "schema_version": "0.1", "metric_id": metric, "source_id": SOURCE_ID,
-                "value": value if quality in ("VALID", "STALE") else None, "unit": unit, "quality": quality,
-                "sample_period_ms": self.period_ms, "timestamp": self._sample["timestamp"],
-                "sequence": self._telemetry_sequence, "age_ms": age,
-            })
-        return readings
+        return self.instruments.telemetry(self._sample["readings"], timestamp=self._sample["timestamp"],
+                                          sequence=self._telemetry_sequence, age_ms=age, stale=age > self.freshness_ms,
+                                          source_id=SOURCE_ID)
+
+    def snapshot(self, band: str) -> dict[str, Any] | None:
+        """The FM or DAB snapshot (`fm`, `dab`); no DAB one without services."""
+        build = self.instruments.fm_snapshot if band == "fm" else self.instruments.dab_snapshot
+        return build(self._sample["readings"], timestamp=self._sample["timestamp"], sequence=self._telemetry_sequence,
+                     stale=self.age_ms() > self.freshness_ms, source_id=SOURCE_ID)
 
     def readings(self) -> dict[str, Any]:
-        """The quantities of the catalog of SYNWAVE-CORE and the FM and DAB snapshots, as last read. All simulated."""
-        age = self.age_ms()
-        stale = age > self.freshness_ms
-        raw = self._sample["readings"]
-        stamp = {"timestamp": self._sample["timestamp"], "sequence": self._telemetry_sequence, "stale": stale,
-                 "source_id": SOURCE_ID}
-        return {"simulated": True, "origin": "SIMULATED", "catalog_version": CATALOG_VERSION, "age_ms": age,
-                "telemetry": self.instruments.telemetry(raw, age_ms=age, **stamp),
-                "fm": self.instruments.fm_snapshot(raw, **stamp), "dab": self.instruments.dab_snapshot(raw, **stamp)}
+        """The quantities of the catalog and the FM and DAB snapshots, as last read."""
+        return {"simulated": True, "origin": "SIMULATED", "catalog_version": CATALOG_VERSION, "age_ms": self.age_ms(),
+                "telemetry": self.telemetry(), "fm": self.snapshot("fm"), "dab": self.snapshot("dab")}
 
     def status(self) -> dict[str, Any]:
         """What only the simulator tells: audio, multiplex, RDS, stages and drive. It is not part of the API contract."""
@@ -548,21 +542,7 @@ class Equipment:
     def _take_sample(self) -> None:
         self._sampled_step = self.step
         self._telemetry_sequence += 1
-        plant = self.plant
-        pa_bad = "UNAVAILABLE" if "pa_sensor_lost" in self.faults else None
-        power_bad = pa_bad or ("OUT_OF_RANGE" if "pa_sensor_impossible" in self.faults else None)
-        readings = self.instruments.read()
-        self._sample = {"timestamp": self._stamp(), "readings": readings, "metrics": {
-            "sim.exciter.temperature": (readings["temperatures"]["exciter"], "degC", "SENSOR_FAULT" if "sensor_fault" in self.faults else None),
-            "sim.supply.voltage": (round(plant["voltage_v"], 2), "V", None),
-            "sim.fan.speed": (round(sum(f["speed_rpm"] for f in readings["fans"]) / len(readings["fans"]), 0), "rpm", None),
-            "sim.supply.current": (round(plant["current_a"], 2), "A", None),
-            "sim.pa.temperature": (round(plant["temperature_c"], 2), "degC", pa_bad),
-            "sim.pa.forward_power": (round(plant["forward_w"], 3), "W", power_bad),
-            "sim.pa.reflected_power": (round(plant["reflected_w"], 3), "W", power_bad),
-            "sim.audio.level": (self.audio["levels"][self.audio["active"]], "dBFS", None),
-            "sim.mux.capacity_used": (float(sum(self.services.values())), "CU", None),
-        }}
+        self._sample = {"timestamp": self._stamp(), "readings": self.instruments.read()}
 
     def _prepare(self) -> None:
         supply = self.config["supply"]

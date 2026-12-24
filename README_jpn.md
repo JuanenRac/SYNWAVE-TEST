@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技術構成 | Python 3.11+ |
 | 対象 | 開発用コンピューターと CI |
 | ライセンス | GPL-3.0-or-later |
-| テスト | 279 (`unittest`) |
+| テスト | 280 (`unittest`) |
 
 ## 📡 これは何か
 

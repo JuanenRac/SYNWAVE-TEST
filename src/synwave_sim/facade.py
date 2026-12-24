@@ -155,6 +155,9 @@ class Facade:
             return equipment.transmitter_view()
         if path == "/api/v1/telemetry":
             return {"readings": equipment.telemetry()}
+        if path in ("/api/v1/telemetry/fm", "/api/v1/telemetry/dab"):
+            snapshot = equipment.snapshot(path.rsplit("/", 1)[1])
+            return {"channels": [] if snapshot is None else [snapshot]}
         if path == "/api/v1/alarms":
             return {"alarms": [dict(a) for a in equipment.alarms.values()]}
         if path == "/api/v1/events":

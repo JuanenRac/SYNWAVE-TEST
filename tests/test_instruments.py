@@ -245,6 +245,13 @@ class ReadingsTest(unittest.TestCase):
         self.assertEqual([s["audio"]["level_left_dbfs"] is not None for s in dab["services"]], [False, True])
         self.assertEqual(dab["errors"]["input_losses"], 1)
 
+    def test_a_sensor_fault_is_told_as_the_server_tells_it(self):
+        equipment = on_air()
+        equipment.inject("sensor_fault")
+        equipment.tick()
+        found = {key(r): r for r in equipment.telemetry()}["pa.module_temperature/1"]
+        self.assertEqual((found["quality"], found["value"]), ("SENSOR_FAULT", None))
+
     def test_a_lost_link_leaves_no_value_that_looks_current(self):
         equipment = on_air()
         equipment.inject("link_lost")
@@ -252,7 +259,7 @@ class ReadingsTest(unittest.TestCase):
         readings = equipment.readings()
         self.assertEqual((readings["fm"]["quality"], readings["dab"]["quality"]), ("STALE", "STALE"))
         self.assertLessEqual({r["quality"] for r in readings["telemetry"]}, {"STALE", "UNAVAILABLE"})
-        self.assertEqual({r["value"] for r in readings["telemetry"]}, {None})
+        self.assertLessEqual({r["value"] for r in readings["telemetry"] if r["quality"] != "STALE"}, {None})
 
     def test_the_route_of_the_simulator(self):
         facade = Facade(on_air(), [("v", "viewer", hashlib.sha256(b"t").digest())])
@@ -260,6 +267,11 @@ class ReadingsTest(unittest.TestCase):
         self.assertEqual((code, body["data"]["simulated"]), (200, True))
         json.dumps(body, allow_nan=False)
         self.assertEqual(facade.handle("GET", "/api/v1/sim/readings")[0], 401)
+        for band in ("fm", "dab"):
+            code, body = facade.handle("GET", f"/api/v1/telemetry/{band}", "Bearer t")
+            self.assertEqual((code, [c["origin"] for c in body["data"]["channels"]]), (200, ["SIMULATED"]), band)
+        without = Facade(Equipment(dab=False), facade.users)
+        self.assertEqual(without.handle("GET", "/api/v1/telemetry/dab", "Bearer t")[1]["data"], {"channels": []})
 
     def test_bad_figures_are_refused(self):
         for overrides in ({"fans": {"count": 0}}, {"mains": {"efficiency": 0}}, {"rails": {"fault_factor": 1.5}},
