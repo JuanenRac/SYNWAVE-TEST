@@ -5,6 +5,8 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - The pretend station numbers the events of a boot from 1, as SYNWAVE-SERVER does, so `sequence=0` asks for all of them.
+## [0.0.4] - Requirement matrix, operating journeys and fuller simulator
+
 - The simulated equipment and the journeys against the server know the permission `level_ceiling` (administrator).  The stored ceiling of the output level is one of the readings without a value at rest.
 
 - The simulated equipment sheds loads: with the new fault `input_sag` (scenario of the same name) `supply.load_shed` goes to 1 and then 2 and back, and `PWR_LOAD_SHED` is raised and closed; the RF is not touched.
