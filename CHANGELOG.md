@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Matrix of requirements, tests and gates (`tests/matrix.json`, `docs/MATRIX.md`): `tools/matrix_report.py` runs the named tests and writes the report, and the workflow `matrix.yml` publishes it on every change. A requirement without a test, with a skipped test or that only the physical unit can close is never shown as covered.
+- The ten operating journeys as tests against the equipment simulator, the simulated supervisor of SYNWAVE-CONTROL and SYNWAVE-SERVER in front of it (`tests/test_journeys*.py`). What cannot be checked yet, the takeover by a standby unit among it, is listed as not covered. Simulation only.
 - The simulated equipment gives every quantity of the SYNWAVE-CORE catalog (amplifier and its supply, supply of the carrier and rails, consumption and energy, temperatures, fans, frequency and reference, FM, DAB, system) and the FM and DAB snapshots with sub-channels, services, FIC, ETI, EDI and time stamp. All of it is marked `SIMULATED`, a figure that cannot be read is null, and the tests check every scenario against copies of the catalog and schemas. `GET /api/v1/sim/readings` serves it.
 - `python -m synwave_sim feed [scenario] [seed] [--steps n] [--realtime]`: one JSON line per step, so that a program can consume the simulator without a network. `serve` takes `--scenario` and `--seed`.
 - New faults and scenarios: a fan that stops or turns slowly, an auxiliary rail that sags, a drifting reference, too much FM deviation, a lost stereo pilot, ETI errors, lost EDI packets and a lost time stamp, each with its alarm; and `on_air`, which starts and stays.

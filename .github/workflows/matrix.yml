@@ -1,0 +1,87 @@
+# =============================================================================
+# SYNWAVE - matrix of requirements, tests and gates
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# Builds the current main of SYNWAVE-SERVER and the simulated supervisor of SYNWAVE-CONTROL, runs every test the matrix
+# names and keeps the report. Simulation only: no secret, no hardware and nothing that transmits.
+name: Requirements matrix
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  report:
+    name: Matrix report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out SYNWAVE-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SERVER
+          ref: main
+          path: synwave-server
+          persist-credentials: false
+      - name: Check out SYNWAVE-CONTROL
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-CONTROL
+          ref: main
+          path: synwave-control
+          persist-credentials: false
+      - name: Check out SYNWAVE-SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SDK
+          ref: main
+          path: synwave-sdk
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the server
+        working-directory: synwave-server
+        run: |
+          npm ci
+          npm run build
+      - name: Build the simulated supervisor
+        run: |
+          cmake -S synwave-control -B control-build
+          cmake --build control-build --target synwave-supervisor-sim
+      - name: Write the matrix
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+          SYNWAVE_SDK_DIR: ${{ github.workspace }}/synwave-sdk
+          SYNWAVE_SUPERVISOR_SIM: ${{ github.workspace }}/control-build/synwave-supervisor-sim
+          PYTHONPATH: src
+        run: python tools/matrix_report.py --strict --output matrix-report
+      - name: Show the matrix
+        if: always()
+        run: |
+          if [ -f matrix-report/matrix.md ]; then cat matrix-report/matrix.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: requirements-matrix
+          path: matrix-report/
+          if-no-files-found: ignore

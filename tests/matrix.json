@@ -1,0 +1,479 @@
+{
+ "schema_version": "1.0",
+ "gates": {
+  "simulated": "Closed on a computer against a simulation: the equipment simulator or the simulated supervisor.",
+  "programs": "Closed on a computer with the real programs running together.",
+  "unit": "Closed only on the physical unit. A test on a computer is a rehearsal and never closes it."
+ },
+ "rules": [
+  {
+   "id": "R-1",
+   "gate": "simulated",
+   "text": "The RF is out only after an accepted order to go on air that nothing has taken back, and never with a latched fault.",
+   "tests": [
+    "test_equipment.ScenarioTest.test_the_safety_rules_hold_over_many_seeds",
+    "test_equipment.ScenarioTest.test_every_scenario_raises_what_it_says_and_holds_the_rules",
+    "test_equipment.OrderTest.test_nothing_transmits_without_the_two_explicit_orders"
+   ],
+   "gap": "Equipment simulator only; not checked against the hardware permission."
+  }
+ ],
+ "journeys": [
+  {
+   "id": "J01",
+   "title": "Switching on from cold",
+   "requirements": [
+    {
+     "id": "J01-1",
+     "gate": "simulated",
+     "text": "A unit that is switched on is disarmed and silent, and stays so.",
+     "tests": [
+      "test_journeys.Journey01ColdStart.test_a_unit_switched_on_stays_silent",
+      "test_journeys_supervisor.Journey01ColdStart.test_it_starts_disarmed_and_asks_for_no_rf"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J01-2",
+     "gate": "simulated",
+     "text": "No single fault present at switch-on puts the RF out.",
+     "tests": [
+      "test_journeys.Journey01ColdStart.test_no_fault_at_switch_on_gives_rf"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J01-3",
+     "gate": "simulated",
+     "text": "A saved record that cannot be read leaves the unit latched and silent.",
+     "tests": [
+      "test_journeys_supervisor.Journey01ColdStart.test_a_record_that_cannot_be_read_comes_back_latched"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J01-4",
+     "gate": "simulated",
+     "text": "Every step of the start-up can fail or be late (damaged FPGA image, missing or wrong converter module, data partition or database that does not open) and the cause shown is the real one.",
+     "tests": [],
+     "gap": "Nothing here simulates the start-up steps."
+    },
+    {
+     "id": "J01-5",
+     "gate": "unit",
+     "text": "The rails come up in order, the FPGA loads, the modules are identified and the self test runs before the unit says it is ready.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  },
+  {
+   "id": "J02",
+   "title": "Arming and going on air",
+   "requirements": [
+    {
+     "id": "J02-1",
+     "gate": "simulated",
+     "text": "Arming gives no RF; only a second order, naming that arming, does.",
+     "tests": [
+      "test_journeys.Journey02ArmAndEmit.test_two_orders_and_no_fewer_give_rf",
+      "test_journeys_supervisor.Journey02ArmAndEmit.test_arming_gives_no_rf_and_only_its_activation_does"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J02-2",
+     "gate": "simulated",
+     "text": "Any condition that is not met refuses the arming and is named.",
+     "tests": [
+      "test_journeys_supervisor.Journey02ArmAndEmit.test_every_condition_that_is_not_met_refuses_the_arming_and_is_named"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J02-3",
+     "gate": "simulated",
+     "text": "An arming that is not activated in time, or followed by a mute, is dropped.",
+     "tests": [
+      "test_journeys_supervisor.Journey02ArmingExpires.test_an_arming_that_is_not_activated_in_time_is_dropped",
+      "test_journeys_supervisor.Journey02ArmAndEmit.test_a_mute_between_the_two_orders_cancels_the_arming"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J02-4",
+     "gate": "simulated",
+     "text": "A repeated order, or a second person, arms nothing twice.",
+     "tests": [
+      "test_journeys.Journey02ArmAndEmit.test_a_repeated_order_starts_nothing_twice",
+      "test_journeys_supervisor.Journey02OrdersOnTheSocket.test_two_people_arm_and_only_one_arming_stands"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J02-5",
+     "gate": "simulated",
+     "text": "The local socket takes no order towards the air unless the program was started for it.",
+     "tests": [
+      "test_journeys_supervisor.Journey02SocketWithoutOrders.test_unless_started_for_it_the_socket_takes_no_order_towards_the_air"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J02-6",
+     "gate": "programs",
+     "text": "A person arms and confirms from Studio, the phone or the panel, is shown a summary first, and loses nothing true when the network drops.",
+     "tests": [
+      "test_journeys.Journey02ArmAndEmit.test_a_lost_link_on_air_is_told_as_it_is"
+     ],
+     "gap": "The server takes no order to arm or to activate, so no client can do it; only the lost link is checked, in the equipment simulator."
+    },
+    {
+     "id": "J02-7",
+     "gate": "unit",
+     "text": "On air is only said with a measured output level.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  },
+  {
+   "id": "J03",
+   "title": "Taking the RF off",
+   "requirements": [
+    {
+     "id": "J03-1",
+     "gate": "simulated",
+     "text": "A mute or a stop takes the RF off, armed or on air, and leaves no fault.",
+     "tests": [
+      "test_journeys.Journey03RemoveRf.test_a_mute_is_confirmed_by_later_readings_and_leaves_no_fault",
+      "test_journeys_supervisor.Journey03RemoveRf.test_mute_and_stop_take_the_rf_off_armed_or_on_air_and_leave_no_fault"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J03-2",
+     "gate": "simulated",
+     "text": "A mute is only called confirmed when later readings agree; a contradiction is told.",
+     "tests": [
+      "test_journeys.Journey03RemoveRf.test_a_detector_that_contradicts_the_mute_is_never_confirmed",
+      "test_equipment.MuteTest.test_a_mute_is_confirmed_only_by_later_readings"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J03-3",
+     "gate": "programs",
+     "text": "A mute asked of the server reaches the supervisor, is confirmed by its readings and is written to the audit.",
+     "tests": [
+      "test_journeys_server.Journey03RemoveRf.test_a_mute_from_the_server_reaches_the_supervisor_and_is_confirmed_by_its_readings"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J03-4",
+     "gate": "programs",
+     "text": "With the server dead the supervisor still takes the mute; with the supervisor dead nothing reads as muted.",
+     "tests": [
+      "test_journeys_server.Journey03RemoveRf.test_with_the_server_dead_the_unit_still_takes_the_mute",
+      "test_journeys_server.Journey03RemoveRf.test_a_dead_supervisor_is_never_read_as_muted"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J03-5",
+     "gate": "simulated",
+     "text": "Many clients asking at once are all answered and the RF is off.",
+     "tests": [
+      "test_journeys_supervisor.Journey03RemoveRf.test_ten_clients_at_once_are_all_answered"
+     ],
+     "gap": "Clients of the supervisor socket only; not many clients of the server, and not with a full database."
+    },
+    {
+     "id": "J03-6",
+     "gate": "unit",
+     "text": "The cover, the emergency button, the panel and the remote contact each silence the output, and if the supervisor is dead the watchdogs do.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  },
+  {
+   "id": "J04",
+   "title": "A fault and its recovery",
+   "requirements": [
+    {
+     "id": "J04-1",
+     "gate": "simulated",
+     "text": "A fault takes the RF off, latches, keeps the first cause and survives a restart.",
+     "tests": [
+      "test_journeys.Journey04FaultAndRecovery.test_the_fault_mutes_latches_and_waits_for_a_person",
+      "test_journeys.Journey04FaultAndRecovery.test_a_second_fault_keeps_the_first_one",
+      "test_journeys_supervisor.Journey04FaultAndRecovery.test_the_first_cause_latches_and_only_recovery_ends_it_disarmed",
+      "test_journeys_supervisor.Journey04FaultAndRecovery.test_a_restart_in_the_middle_keeps_the_first_cause"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J04-2",
+     "gate": "simulated",
+     "text": "Recovery needs a person and a cause that stays away, and ends disarmed; going on air is again two orders.",
+     "tests": [
+      "test_journeys_supervisor.Journey04FaultAndRecovery.test_the_first_cause_latches_and_only_recovery_ends_it_disarmed",
+      "test_journeys.Journey04FaultAndRecovery.test_the_fault_mutes_latches_and_waits_for_a_person"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J04-3",
+     "gate": "programs",
+     "text": "An acknowledgement clears nothing, and only the right role clears a latched fault, also after a restart of the server.",
+     "tests": [
+      "test_station_e2e.AlarmTest.test_a_latched_fault_and_its_acknowledgement_survive_a_restart",
+      "test_server_journey.ServerAlarmTest.test_a_fault_is_silenced_acknowledged_and_cleared"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J04-4",
+     "gate": "unit",
+     "text": "The hardware opens the output by itself and the black box keeps what happened.",
+     "tests": [],
+     "gap": "Needs the unit; no black box is simulated."
+    }
+   ]
+  },
+  {
+   "id": "J05",
+   "title": "Changing a frequency",
+   "requirements": [
+    {
+     "id": "J05-1",
+     "gate": "simulated",
+     "text": "A configuration is taken only with the RF off, applying it gives no RF, and it is kept over a restart.",
+     "tests": [
+      "test_journeys_supervisor.Journey05ChangeFrequency.test_a_configuration_is_taken_only_with_the_rf_off",
+      "test_journeys_supervisor.Journey05ChangeFrequency.test_the_last_good_configuration_is_kept_over_a_restart"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J05-2",
+     "gate": "programs",
+     "text": "Editing builds a change that the server blocks while armed; a change based on an old revision is refused and an abandoned one leaves the previous one.",
+     "tests": [
+      "test_server_journey.StatusAndConfigurationTest.test_a_configuration_change_from_start_to_end"
+     ],
+     "gap": "The server does not hand the configuration to the supervisor yet."
+    },
+    {
+     "id": "J05-3",
+     "gate": "programs",
+     "text": "A frequency is checked against the band, the channel spacing and the RF plan before it is applied, and Studio says the output will stop.",
+     "tests": [],
+     "gap": "No test of the validation of a frequency or of the stop on apply."
+    },
+    {
+     "id": "J05-4",
+     "gate": "simulated",
+     "text": "Whatever part refuses, or whenever the power is cut, no half configuration is left.",
+     "tests": [],
+     "gap": "Not checked from outside; no refusing part and no cut in the middle of a change can be provoked here."
+    }
+   ]
+  },
+  {
+   "id": "J06",
+   "title": "Losing the audio",
+   "requirements": [
+    {
+     "id": "J06-1",
+     "gate": "simulated",
+     "text": "When the main input goes silent the backup takes over, with a notice, and the main one comes back.",
+     "tests": [
+      "test_journeys.Journey06NoAudio.test_the_backup_takes_over_and_the_main_input_comes_back"
+     ],
+     "gap": "Levels are simulated; the fade is not checked."
+    },
+    {
+     "id": "J06-2",
+     "gate": "simulated",
+     "text": "With no audio at all an alarm is raised, nothing new is armed and audio that returns puts nothing on air.",
+     "tests": [
+      "test_journeys.Journey06NoAudio.test_with_no_audio_at_all_an_alarm_is_raised_and_nothing_new_is_armed",
+      "test_journeys.Journey06NoAudio.test_audio_that_returns_does_not_put_a_stopped_unit_on_air"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J06-3",
+     "gate": "simulated",
+     "text": "After the backup an emergency file plays in a loop.",
+     "tests": [],
+     "gap": "No emergency file is played anywhere."
+    },
+    {
+     "id": "J06-4",
+     "gate": "simulated",
+     "text": "After a long time with nothing valid the FM carrier goes down with a ramp and comes back only if still armed and healthy; a DAB ensemble alone goes down.",
+     "tests": [],
+     "gap": "Not modelled: the equipment simulator keeps the RF."
+    }
+   ]
+  },
+  {
+   "id": "J07",
+   "title": "The main unit falls and the standby takes over",
+   "requirements": [
+    {
+     "id": "J07-1",
+     "gate": "simulated",
+     "text": "The standby notices, checks itself, turns the antenna switch and makes one attempt to go on air.",
+     "tests": [],
+     "gap": "No pair of units is simulated."
+    },
+    {
+     "id": "J07-2",
+     "gate": "simulated",
+     "text": "Both units are never on air on the same antenna; in doubt there is silence and a notice.",
+     "tests": [],
+     "gap": "No pair of units is simulated."
+    },
+    {
+     "id": "J07-3",
+     "gate": "unit",
+     "text": "The antenna switch is turned and read back.",
+     "tests": [],
+     "gap": "Needs two units and the switch."
+    }
+   ]
+  },
+  {
+   "id": "J08",
+   "title": "Updating",
+   "requirements": [
+    {
+     "id": "J08-1",
+     "gate": "programs",
+     "text": "A package with a wrong signature, name, content or version is refused and nothing is installed; updates are off until switched on.",
+     "tests": [
+      "test_station_e2e.UpdateRefusalTest.test_a_package_that_does_not_check_out_is_refused",
+      "test_station_e2e.UpdateRefusalTest.test_an_order_that_is_not_complete_installs_nothing",
+      "test_station_e2e.UpdateOffTest.test_nothing_is_taken_while_updates_are_off"
+     ],
+     "gap": "The installation is only played out by the server."
+    },
+    {
+     "id": "J08-2",
+     "gate": "programs",
+     "text": "A package is installed only when confirmed and can be undone.",
+     "tests": [
+      "test_server_journey.UpdateTest.test_a_package_is_checked_installed_and_undone"
+     ],
+     "gap": "The installation is only played out by the server."
+    },
+    {
+     "id": "J08-3",
+     "gate": "programs",
+     "text": "The RF is stopped and read silent before the unit restarts, and after it nothing goes on air by itself.",
+     "tests": [],
+     "gap": "No test of an update with the unit on air."
+    },
+    {
+     "id": "J08-4",
+     "gate": "unit",
+     "text": "The new system boots from the other slot, is tested by itself and falls back to the previous one, also through a power cut.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  },
+  {
+   "id": "J09",
+   "title": "Power cut and return",
+   "requirements": [
+    {
+     "id": "J09-1",
+     "gate": "simulated",
+     "text": "A unit that was on air comes back disarmed and silent.",
+     "tests": [
+      "test_journeys_supervisor.Journey09PowerCut.test_a_supervisor_that_was_on_air_comes_back_disarmed"
+     ],
+     "gap": "The process is killed; the supply is not cut."
+    },
+    {
+     "id": "J09-2",
+     "gate": "programs",
+     "text": "A restart of the server never takes back a mute.",
+     "tests": [
+      "test_server_acceptance.AcceptanceTest.test_a_mute_is_only_claimed_when_confirmed_and_a_restart_never_unmutes"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J09-3",
+     "gate": "simulated",
+     "text": "With the automatic resume switched on, the unit resumes only when every condition holds, a limited number of times, and never after a fault or an update.",
+     "tests": [],
+     "gap": "The simulated supervisor offers no automatic resume."
+    },
+    {
+     "id": "J09-4",
+     "gate": "unit",
+     "text": "Repeated cuts of any length lose no configuration and start no transmission that is not allowed.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  },
+  {
+   "id": "J10",
+   "title": "Losing the time reference",
+   "requirements": [
+    {
+     "id": "J10-1",
+     "gate": "simulated",
+     "text": "The emission goes on for a limited time, shorter for DAB, then stops; a person starts a new FM period and nothing goes back on air by itself.",
+     "tests": [
+      "test_journeys.Journey10ReferenceLost.test_fm_stops_when_its_period_ends_and_a_person_can_renew_it",
+      "test_journeys.Journey10ReferenceLost.test_dab_stops_sooner_and_waits_for_the_reference",
+      "test_reference_loss.HoldoverTest.test_a_stop_and_a_start_do_not_renew_the_period"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J10-2",
+     "gate": "simulated",
+     "text": "A reference that is no longer good stops the unit without a fault and its return gives nothing back.",
+     "tests": [
+      "test_journeys_supervisor.Journey10ReferenceLost.test_a_reference_no_longer_good_is_a_normal_stop_and_its_return_gives_nothing_back"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J10-3",
+     "gate": "programs",
+     "text": "The server tells how much time is left without the reference.",
+     "tests": [
+      "test_server_acceptance.ReferenceTest.test_the_time_without_a_reference_runs_out_and_ends_with_it"
+     ],
+     "gap": ""
+    },
+    {
+     "id": "J10-4",
+     "gate": "simulated",
+     "text": "Notices are given before the period ends, and the count starts again only after the reference has been good for a while.",
+     "tests": [],
+     "gap": "No early notices; the equipment simulator starts the count again at once."
+    },
+    {
+     "id": "J10-5",
+     "gate": "unit",
+     "text": "If the supervisor does not stop at the limit, the FPGA does.",
+     "tests": [],
+     "gap": "Needs the unit."
+    }
+   ]
+  }
+ ]
+}
