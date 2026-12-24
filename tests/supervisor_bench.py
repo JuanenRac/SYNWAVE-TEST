@@ -58,6 +58,9 @@ class Supervisor:
 
         threading.Thread(target=read, daemon=True).start()
         self.console("state")
+        # Nothing is armed without a ceiling of the output level, so the bench stores one. The figure is invented.
+        # It is taken only while disarmed; after a restart with a latched fault the stored one stays.
+        self.console("ceiling 0 raise")
 
     def kill(self) -> None:
         if self.process is not None:
