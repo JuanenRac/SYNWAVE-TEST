@@ -7,8 +7,9 @@
 supply with their protections, reference clock, alarms, events and telemetry.
 
 Nothing here radiates, arms or reaches hardware. The simulated RF is on only after two explicit orders (`start`, then
-`on_air`), and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. Time moves
-one step per `tick()`, and the same configuration, seed and orders give the same result.
+`on_air`), and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. The one
+exception is an FM carrier taken down for lack of audio while the unit stays on air: it comes back when the audio does,
+if every condition still holds. Time moves one step per `tick()`, and the same configuration, seed and orders give the same result.
 
 Alarms, events, telemetry readings and the transmitter view have the shapes of the SYNWAVE contracts.
 """
@@ -57,6 +58,7 @@ ALARMS = {
     "INTERLOCK_OPEN": ("ERROR", False),
     "AUDIO_SILENCE": ("WARNING", False),
     "AUDIO_ALL_SILENT": ("ERROR", False),
+    "AUDIO_NO_CONTENT": ("ERROR", False),
     "DAB_INPUT_LOST": ("ERROR", False),
     "RDS_FAULT": ("WARNING", False),
     "FAN_FAILURE": ("WARNING", False),
@@ -156,7 +158,13 @@ class Equipment:
         self._sensor_missing = 0
         self.reference_lost_at: str | None = None
         self.reference_lost_step: int | None = None
-        self._holdover_from: int | None = None
+        self._holdover_ticks: int | None = None  # time without the reference that is still being counted
+        self._reference_good_ticks = 0
+        self._holdover_noticed = False
+        self._no_content_ticks = 0
+        self._content_back_ticks = 0
+        self.content_lost = False
+        self.carrier_held = False  # the FM carrier is down for lack of audio and the unit stays on air
         self.audio = {"active": "main", "levels": {"main": None, "backup": None}}
         self._silent = {"main": 0, "backup": 0}
         self._loud_main = 0
@@ -236,7 +244,7 @@ class Equipment:
         if not alarm["latched"] or not self._gone(alarm["code"]):
             raise Refused("INTERLOCK_OPEN", "The cause of the fault is still there.")
         if alarm["code"] == "CLOCK_HOLDOVER_LIMIT" and self.reference_lost_step is not None:
-            self._holdover_from = self.step  # FM only: a person starts a new period
+            self._holdover_ticks, self._holdover_noticed = 0, False  # FM only: a person starts a new period
         self._close(alarm["code"])
         if self.state == "FAULT_MUTED" and not any(a["active"] and a["severity"] == "CRITICAL" for a in self.alarms.values()):
             self._move("RECOVERY_REQUIRED")
@@ -290,6 +298,7 @@ class Equipment:
         if "link_lost" not in self.faults:
             self._take_sample()
         self._protect()
+        self._watch_content()
         if self.state == "PREPARING":
             self._prepare()
         self._watch_mute()
@@ -354,10 +363,10 @@ class Equipment:
         return [name for name in TX_CONDITIONS if not held[name]]
 
     def holdover_remaining_s(self, *, dab: bool) -> float | None:
-        if self._holdover_from is None:
+        if self._holdover_ticks is None:
             return None
         period = self.config["reference"]["holdover_dab_s" if dab else "holdover_fm_s"]
-        return max(0.0, period - (self.step - self._holdover_from) * self.period_ms / 1000)
+        return max(0.0, period - self._holdover_ticks * self.period_ms / 1000)
 
     def transmitter_view(self) -> dict[str, Any]:
         """The TransmitterView of the API. `transmit` stays `inhibited`: there is no path to real transmission."""
@@ -486,6 +495,7 @@ class Equipment:
     def _silence(self) -> None:
         self.on_air_requested = False
         self.drive_percent = 0
+        self.carrier_held = False
 
     def _power_off(self) -> None:
         self.stages = {name: False for name in STAGES}
@@ -532,6 +542,8 @@ class Equipment:
             self._silent[name] = self._silent[name] + 1 if level < audio["silence_dbfs"] else 0
         self._loud_main = self._loud_main + 1 if not self._silent["main"] else 0
         quiet = {name: count >= audio["silence_ticks"] for name, count in self._silent.items()}
+        self._no_content_ticks = self._no_content_ticks + 1 if all(quiet.values()) else 0
+        self._content_back_ticks = self._content_back_ticks + 1 if 0 in self._silent.values() else 0
         if self.audio["active"] == "main" and quiet["main"] and not quiet["backup"]:
             self.audio["active"] = "backup"
             self._emit("AUDIO_SWITCHED", "WARNING", {"input": "backup"})
@@ -589,8 +601,33 @@ class Equipment:
             self._raise("PA_FORWARD_POWER")
         if plant["reflected_w"] >= pa["reflected_trip_w"]:
             self._raise("PA_REFLECTED_POWER")
-        if self.state == "TX_ACTIVE":
+        if self.state == "TX_ACTIVE" and not self.carrier_held:
             self._foldback()
+
+    def _watch_content(self) -> None:
+        """After a long time with no valid audio at all the FM carrier goes down with a ramp and comes back only if the
+        unit is still on air and nothing is wrong; a DAB ensemble is stopped and needs new orders."""
+        audio = self.config["audio"]
+        back = self._content_back_ticks >= audio["content_return_ticks"]
+        if self.state != "TX_ACTIVE":
+            self.content_lost = self.content_lost and not back
+            return
+        if not self.carrier_held:
+            self.content_lost = self.content_lost and not back
+            if self._no_content_ticks < audio["no_content_off_ticks"]:
+                return
+            self.content_lost = True
+            if self.services:
+                self.stop()
+                return
+            self.carrier_held = True
+            self._emit("CARRIER_DOWN", "WARNING", {"reason": "no_content"})
+        if back and not self.blockers():
+            self.carrier_held = self.content_lost = False
+            self.drive_percent = int(self.config["pa"]["foldback_min_percent"])  # and the fold-back ramps it up
+            self._emit("CARRIER_RESTORED", "INFO")
+        else:
+            self.drive_percent = max(0, self.drive_percent - int(audio["ramp_percent"]))
 
     def _foldback(self) -> None:
         pa, plant = self.config["pa"], self.plant
@@ -601,15 +638,32 @@ class Equipment:
             self.drive_percent = min(100, self.drive_percent + step)
 
     def _update_reference(self) -> None:
-        lost = "reference_lost" in self.faults
-        if lost and self.reference_lost_step is None:
-            self.reference_lost_step = self._holdover_from = self.step
+        """The time without the reference adds up, also across short returns, until the reference has been good for a while.
+        A notice is given once when little of the period is left."""
+        reference = self.config["reference"]
+        if "reference_lost" not in self.faults:
+            if self.reference_lost_step is not None:
+                self.reference_lost_step = self.reference_lost_at = None
+                self._emit("REFERENCE_RECOVERED", "INFO")
+            if self._holdover_ticks is not None:
+                self._reference_good_ticks += 1
+                if self._reference_good_ticks * self.period_ms >= reference["recover_s"] * 1000:
+                    self._holdover_ticks, self._holdover_noticed = None, False
+            return
+        self._reference_good_ticks = 0
+        if self.reference_lost_step is None:
+            self.reference_lost_step = self.step
             self.reference_lost_at = self._stamp()
             self._emit("REFERENCE_LOST", "WARNING")
-        elif not lost and self.reference_lost_step is not None:
-            self.reference_lost_step = self._holdover_from = self.reference_lost_at = None
-            self._emit("REFERENCE_RECOVERED", "INFO")
-        if self.state == "TX_ACTIVE" and self.holdover_remaining_s(dab=bool(self.services)) == 0:
+            if self._holdover_ticks is None:
+                self._holdover_ticks = 0
+        else:
+            self._holdover_ticks += 1
+        remaining = self.holdover_remaining_s(dab=bool(self.services))
+        if not self._holdover_noticed and 0 < remaining <= reference["notice_s"]:
+            self._holdover_noticed = True
+            self._emit("HOLDOVER_NOTICE", "WARNING", {"remaining_s": round(remaining, 1)})
+        if self.state == "TX_ACTIVE" and remaining == 0:
             self._raise("CLOCK_HOLDOVER_LIMIT")
 
     def _reference_ok(self) -> bool:
@@ -673,6 +727,7 @@ class Equipment:
             "INTERLOCK_OPEN": "interlock_open" in self.faults,
             "AUDIO_SILENCE": any(quiet.values()) and not all(quiet.values()),
             "AUDIO_ALL_SILENT": all(quiet.values()),
+            "AUDIO_NO_CONTENT": self.content_lost,
             "DAB_INPUT_LOST": "dab_input_lost" in self.faults and bool(self.services),
             "RDS_FAULT": "rds_fault" in self.faults and self.rds["enabled"],
             "FAN_FAILURE": bool(self.faults & {"fan_failure", "fan_slow", "cooling_failure"})

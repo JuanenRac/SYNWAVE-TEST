@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from synwave_sim.equipment import Equipment
 
 ORIGIN = "SIMULATED"
-CATALOG_VERSION = "1.1"
+CATALOG_VERSION = "1.2"
 SNAPSHOT_VERSION = "1.0"
 FRAME_MS = 24  # transmission frame of DAB mode I, as counted by ETI
 ETI_FRAME_BYTES = 6144
@@ -49,12 +49,17 @@ class Instruments:
                          "input_losses": 0}
         self._elapsed_ms = 0
         self._input_was_lost = False
+        self._fan_turning_ms: dict[int, int] = {}
 
     # --- one step -------------------------------------------------------------------------------------------------
 
     def advance(self) -> None:
         equipment = self.equipment
-        self.energy_wh += self.total_power_w(self.fans()) * equipment.period_ms / 3_600_000
+        fans = self.fans()
+        self.energy_wh += self.total_power_w(fans) * equipment.period_ms / 3_600_000
+        for index, fan in enumerate(fans, 1):
+            if fan["speed_rpm"]:
+                self._fan_turning_ms[index] = self._fan_turning_ms.get(index, 0) + equipment.period_ms
         before = self._elapsed_ms // FRAME_MS
         self._elapsed_ms += equipment.period_ms
         frames = self._elapsed_ms // FRAME_MS - before
@@ -224,6 +229,7 @@ class Instruments:
 
         return {
             "plant": dict(plant), "radiating": equipment.radiating(), "pa_powered": equipment.stages["pa"],
+            "fan_hours": {index: self._fan_turning_ms.get(index, 0) // 3_600_000 for index in range(1, len(fans) + 1)},
             "drive": load, "fans": fans, "rails": rails, "carrier_power_w": carrier,
             "total_power_w": self.total_power_w(fans, carrier), "energy_wh": self.energy_wh, "clock": self.clock(),
             "fm": self.fm(), "dab": self.dab(), "uptime_s": round(equipment.step * equipment.period_ms / 1000, 1),
@@ -234,7 +240,8 @@ class Instruments:
                 "fpga": degrees(ambient + 18.0, "fpga"), "dac": degrees(ambient + 9.0, "dac"),
                 "clock": degrees(ambient + 7.0, "clock"), "inlet": degrees(ambient, "inlet"),
                 "outlet": degrees(ambient + rise * 0.4, "outlet"), "heatsink": degrees(ambient + rise * 0.7, "sink"),
-                "psu": degrees(ambient + 4.0 + 12.0 * load, "psu"), "exciter": round(41.5 + self._noise("exciter", 0.2), 2),
+                "psu": degrees(ambient + 4.0 + 12.0 * load, "psu"),
+                "heatsink_base": degrees(ambient + rise * 0.6, "base"), "exciter": round(41.5 + self._noise("exciter", 0.2), 2),
             },
         }
 
@@ -292,18 +299,22 @@ class Instruments:
             add("supply.rail_current", round(current, 3), "A", name)
             add("supply.rail_power", round(voltage * current, 3), "W", name)
 
-        for name in ("board", "compute", "fpga", "dac", "clock", "inlet", "outlet"):
+        add("supply.load_shed", 0.0, "enum")  # this model never switches a load off
+
+        for name in ("board", "compute", "fpga", "dac", "clock", "inlet", "outlet", "heatsink_base"):
             add(f"thermal.{name}_temperature", raw["temperatures"][name], "degC")
         for index, fan in enumerate(raw["fans"], 1):
             add("fans.speed", fan["speed_rpm"], "rpm", str(index))
             add("fans.command", fan["command_percent"], "%", str(index))
             add("fans.current", fan["current_a"], "A", str(index))
+            add("fans.running_hours", float(raw["fan_hours"][index]), "h", str(index))
 
         clock = raw["clock"]
         add("frequency.carrier", float(clock["carrier_hz"]), "Hz", "1")
         add("frequency.carrier_error", round(clock["carrier_hz"] * clock["error_ppb"] * 1e-9, 3) if raw["radiating"] else None,
             "Hz", "1")
         add("frequency.output_level", None if drive_db is None else round(-3.0 + drive_db, 2), "dBm", "1")
+        add("frequency.level_ceiling", None, "dBm")  # the simulator stores no ceiling
         add("frequency.reference_source", 0.0 if clock["source"] == "NONE" else 1.0, "enum")
         add("frequency.reference_locked", float(clock["locked"]), "bool")
         add("frequency.reference_error", clock["error_ppb"], "ppb")

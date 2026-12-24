@@ -189,6 +189,100 @@ class Journey06NoAudio(unittest.TestCase):
         self.assertFalse(unit.equipment.radiating())
 
 
+def silence_both(unit: Unit) -> None:
+    for name in ("audio_main_silence", "audio_backup_silence"):
+        unit.equipment.inject(name)
+
+
+def sound_again(unit: Unit) -> None:
+    for name in ("audio_main_silence", "audio_backup_silence"):
+        unit.equipment.inject(name, False)
+
+
+class Journey06LongSilence(unittest.TestCase):
+    def test_the_fm_carrier_ramps_down_and_returns_only_while_on_air_and_healthy(self):
+        unit = Unit(self, dab=False).on_air()
+        limit = unit.equipment.config["audio"]["no_content_off_ticks"]
+        silence_both(unit)
+        unit.run(limit)
+        self.assertTrue(unit.equipment.radiating(), "the carrier stays until the time without content has passed")
+        drives = []
+        for _ in range(12):
+            unit.run(1)
+            drives.append(unit.equipment.drive_percent)
+        self.assertEqual(drives, sorted(drives, reverse=True))
+        self.assertGreater(len(set(drives)), 2, "a ramp, not a cut")
+        self.assertFalse(unit.equipment.radiating())
+        self.assertEqual(unit.equipment.state, "TX_ACTIVE")
+        self.assertIn("AUDIO_NO_CONTENT", unit.codes())
+        sound_again(unit)
+        unit.run(10)
+        self.assertFalse(unit.equipment.radiating(), "a short return is not enough")
+        unit.run(30)
+        self.assertTrue(unit.equipment.radiating())
+        self.assertNotIn("AUDIO_NO_CONTENT", unit.codes())
+
+    def test_a_carrier_that_was_stopped_or_has_a_fault_does_not_return(self):
+        for order in ("stop", "inhibit", "interlock_open"):
+            with self.subTest(order=order):
+                unit = Unit(self, dab=False).on_air()
+                silence_both(unit)
+                unit.run(130)
+                if order == "interlock_open":
+                    unit.equipment.inject(order)
+                else:
+                    getattr(unit.equipment, order)()
+                unit.run(5)
+                sound_again(unit)
+                unit.equipment.inject("interlock_open", False)
+                unit.run(60)
+                self.assertFalse(unit.equipment.radiating())
+                self.assertEqual(unit.equipment.state, "STOPPED")
+
+    def test_a_dab_ensemble_goes_down_and_stays_down(self):
+        unit = Unit(self).on_air()
+        silence_both(unit)
+        unit.run(130)
+        self.assertEqual(unit.equipment.state, "STOPPED")
+        self.assertIn("AUDIO_NO_CONTENT", unit.codes())
+        sound_again(unit)
+        unit.run(60)
+        self.assertFalse(unit.equipment.radiating())
+
+
+class Journey10NoticeAndRecovery(unittest.TestCase):
+    def test_a_notice_comes_before_the_period_ends(self):
+        unit = Unit(self, dab=False).on_air()
+        unit.equipment.inject("reference_lost")
+        unit.run(40)
+        kinds = [event["event_type"] for event in unit.equipment.events]
+        self.assertEqual(kinds.count("HOLDOVER_NOTICE"), 1)
+        notice = kinds.index("HOLDOVER_NOTICE")
+        limit = next(i for i, event in enumerate(unit.equipment.events)
+                     if event.get("payload", {}).get("code") == "CLOCK_HOLDOVER_LIMIT")
+        self.assertLess(notice, limit)
+
+    def test_the_count_starts_again_only_after_the_reference_has_been_good_for_a_while(self):
+        unit = Unit(self, dab=False).on_air()
+        unit.equipment.inject("reference_lost")
+        unit.run(20)
+        left = unit.equipment.holdover_remaining_s(dab=False)
+        unit.equipment.inject("reference_lost", False)
+        unit.run(5)
+        self.assertEqual(unit.equipment.holdover_remaining_s(dab=False), left, "a short return renews nothing")
+        unit.equipment.inject("reference_lost")
+        unit.run(15)
+        self.assertIn("CLOCK_HOLDOVER_LIMIT", unit.codes())
+
+        unit = Unit(self, dab=False).on_air()
+        unit.equipment.inject("reference_lost")
+        unit.run(20)
+        unit.equipment.inject("reference_lost", False)
+        unit.run(20)
+        self.assertIsNone(unit.equipment.holdover_remaining_s(dab=False))
+        self.assertTrue(unit.equipment.radiating())
+
+
 class Journey10ReferenceLost(unittest.TestCase):
     def lost(self, dab):
         unit = Unit(self, dab=dab).on_air()

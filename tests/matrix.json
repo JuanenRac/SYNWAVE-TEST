@@ -327,8 +327,12 @@
      "id": "J06-4",
      "gate": "simulated",
      "text": "After a long time with nothing valid the FM carrier goes down with a ramp and comes back only if still armed and healthy; a DAB ensemble alone goes down.",
-     "tests": [],
-     "gap": "Not modelled: the equipment simulator keeps the RF."
+     "tests": [
+      "test_journeys.Journey06LongSilence.test_the_fm_carrier_ramps_down_and_returns_only_while_on_air_and_healthy",
+      "test_journeys.Journey06LongSilence.test_a_carrier_that_was_stopped_or_has_a_fault_does_not_return",
+      "test_journeys.Journey06LongSilence.test_a_dab_ensemble_goes_down_and_stays_down"
+     ],
+     "gap": ""
     }
    ]
   },
@@ -474,8 +478,11 @@
      "id": "J10-4",
      "gate": "simulated",
      "text": "Notices are given before the period ends, and the count starts again only after the reference has been good for a while.",
-     "tests": [],
-     "gap": "No early notices; the equipment simulator starts the count again at once."
+     "tests": [
+      "test_journeys.Journey10NoticeAndRecovery.test_a_notice_comes_before_the_period_ends",
+      "test_journeys.Journey10NoticeAndRecovery.test_the_count_starts_again_only_after_the_reference_has_been_good_for_a_while"
+     ],
+     "gap": ""
     },
     {
      "id": "J10-5",
