@@ -12,6 +12,7 @@ build-test.bat       # Windows
 | `test_config_contract.py`, `test_integration_control.py` | strict configuration, contract validation, reference controller in process and through a pipe |
 | `test_equipment.py`, `test_facade.py` | the whole simulated equipment, its scenarios and safety rules, and its HTTP and MQTT face |
 | `test_server_acceptance.py`, `test_server_equipment.py` | a built SYNWAVE-SERVER from outside, and side by side with the simulated equipment; skipped without `SYNWAVE_SERVER_DIR` |
+| `test_journeys*.py`, `test_matrix.py` | the operating journeys against the equipment simulator, the simulated supervisor and the server, and the matrix of requirements ([MATRIX.md](MATRIX.md)); the journeys that need a program are skipped without it |
 | `test_station_e2e.py` | a built SYNWAVE-SERVER used through the client of SYNWAVE-SDK ([E2E.md](E2E.md)); skipped without `SYNWAVE_SERVER_DIR` and `SYNWAVE_SDK_DIR` |
 
 CI runs all of them, and the server ones against the current `main` of SYNWAVE-SERVER.
