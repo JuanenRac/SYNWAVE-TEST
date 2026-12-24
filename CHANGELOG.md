@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The journeys with the simulated supervisor store a ceiling of the output level before arming, which SYNWAVE-CONTROL and SYNWAVE-SERVER now require.
 - The pretend station numbers the events of a boot from 1, as SYNWAVE-SERVER does, so `sequence=0` asks for all of them.
 
 ## [0.0.4] - Requirement matrix, operating journeys and fuller simulator
