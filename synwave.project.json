@@ -18,5 +18,5 @@
   "parent": "SYNWAVE-CORE",
   "native_version": "0.0.3",
   "build": "python -m unittest discover -s tests",
-  "notes": "Simulator models: transmitter model with injected faults, transmitter contract and a seeded test bench with fault scenarios. Nothing has run on SYNWAVE hardware."
+  "notes": "Simulator models: transmitter and amplifier telemetry with injected faults, transmitter contract and a seeded test bench with fault scenarios. Nothing has run on SYNWAVE hardware."
 }
