@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The simulated equipment sheds loads: with the new fault `input_sag` (scenario of the same name) `supply.load_shed` goes to 1 and then 2 and back, and `PWR_LOAD_SHED` is raised and closed; the RF is not touched.
+
 ### Added
 
 - The end-to-end tests of a changed or removed line of the audit change it in the database where SYNWAVE-SERVER now keeps it.

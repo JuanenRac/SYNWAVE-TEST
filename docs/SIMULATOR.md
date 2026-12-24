@@ -32,6 +32,7 @@ The first group has the names and the meaning of the faults of the simulator of 
 | `interlock_open` | the chain stops, `INTERLOCK_OPEN` |
 | `fan_failure`, `fan_slow` | one fan stops or turns slowly, `FAN_FAILURE`; full power goes on while the temperature allows it |
 | `aux_supply_fault` | a rail of the electronics sags, `AUX_SUPPLY_VOLTAGE` |
+| `input_sag` | the input of the electronics falls: the service USB and then the front LEDs go off (`supply.load_shed`, `PWR_LOAD_SHED`) and come back one at a time when it recovers; the RF is not touched |
 | `frequency_drift` | the reference error grows, `REFERENCE_FREQUENCY` |
 | `fm_overdeviation`, `fm_pilot_lost` | `FM_OVERDEVIATION`, `FM_PILOT_LOST` |
 | `eti_errors`, `edi_loss`, `tist_lost` | `DAB_ETI_ERRORS`, `DAB_EDI_LOSS`, `DAB_TIST_LOST` |

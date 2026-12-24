@@ -83,6 +83,8 @@ SCENARIOS: dict[str, Scenario] = {
                              alarms=("FAN_FAILURE",)),
     "fan_slow": _scenario("one fan turns too slowly", _on_air(), _fault("fan_slow", 25, 40), alarms=("FAN_FAILURE",)),
     "aux_supply": _scenario("an auxiliary rail sags", _on_air(), _fault("aux_supply_fault", 25, 40), alarms=("AUX_SUPPLY_VOLTAGE",)),
+    "input_sag": _scenario("the input sags: loads go off in order and come back", _on_air(), _fault("input_sag", 25, 45),
+                           steps=110, alarms=("PWR_LOAD_SHED",)),
     "frequency_drift": _scenario("the reference drifts", _on_air(), _fault("frequency_drift", 25, 40), alarms=("REFERENCE_FREQUENCY",)),
     "fm_overdeviation": _scenario("the FM deviation goes over its limit", _on_air(), _fault("fm_overdeviation", 25, 40), dab=False,
                                   alarms=("FM_OVERDEVIATION",)),
