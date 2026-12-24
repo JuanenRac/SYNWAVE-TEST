@@ -38,7 +38,7 @@ The protections follow the ones of SYNWAVE-CONTROL in their kinds (latched trips
 
 `Equipment.readings()` gives, in the shapes of SYNWAVE-CORE, one telemetry document for every quantity of its catalog (amplifier, its supply, the supply of the carrier and its rails, temperatures, fans, frequency and reference, FM, DAB and system) and the FM and DAB snapshots, with sub-channels, services, FIC, ETI, EDI and time stamp. Every document says `origin: "SIMULATED"`, a value that cannot be read is null and never zero, and a reading that is old or not valid carries no value. The copies of the catalog and of the schemas in `tests/contracts` are those of SYNWAVE-CORE and the tests check every scenario against them.
 
-`GET /api/v1/telemetry` keeps the short list of readings of the simulator of SYNWAVE-SERVER. The catalog readings and the snapshots are at `GET /api/v1/sim/readings`, which is not part of the contract.
+As in the server, `GET /api/v1/telemetry` (and the MQTT telemetry topic) gives the readings of the catalog, and `GET /api/v1/telemetry/fm` and `/dab` the snapshots. `GET /api/v1/sim/readings` gives them all together and is not part of the contract. The route of the catalog is not imitated.
 
 ## Using it without a network
 
@@ -47,7 +47,7 @@ python -m synwave_sim feed on_air 1 --realtime     # one JSON line per step, unt
 python -m synwave_sim feed fan_failure 3 --steps 600
 ```
 
-Each line says `simulated` and holds the step, the state, the new events, the short telemetry, the active alarms, the transmitter view and the readings above. A program such as a server can start it and read its output. The scenario gives the simulated orders; nothing is read from the program.
+Each line says `simulated` and holds the step, the state, the new events, the telemetry, the active alarms, the transmitter view and the readings above. A program such as a server can start it and read its output. The scenario gives the simulated orders; nothing is read from the program.
 
 ## Scenarios
 
