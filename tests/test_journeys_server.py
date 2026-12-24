@@ -134,10 +134,11 @@ class Journey03RemoveRf(Together):
         self.on_air()
         self.supervisor.kill()
         self.assertTrue(wait(lambda: set(self.readings().values()) == {None}, 20), self.view())
+        # The alarm follows the readings by one turn of the server.
+        self.assertTrue(wait(lambda: "SUPERVISOR_HEARTBEAT_LOST" in {
+            a["code"] for a in self.station.read("/api/v1/alarms")["alarms"] if a["active"]}), "the loss was not told")
         self.inhibit()
         self.assertNotEqual(self.view()["mute_request"]["status"], "CONFIRMED")
-        alarms = {a["code"] for a in self.station.read("/api/v1/alarms")["alarms"] if a["active"]}
-        self.assertIn("SUPERVISOR_HEARTBEAT_LOST", alarms)
 
 
 if __name__ == "__main__":
