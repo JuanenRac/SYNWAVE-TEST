@@ -122,14 +122,25 @@
     {
      "id": "J02-6",
      "gate": "programs",
-     "text": "A person arms and confirms from Studio, the phone or the panel, is shown a summary first, and loses nothing true when the network drops.",
+     "text": "Through the server a person arms, confirms the summary of that arming and only then the unit is on air; arming is off unless switched on.",
      "tests": [
-      "test_journeys.Journey02ArmAndEmit.test_a_lost_link_on_air_is_told_as_it_is"
+      "test_journeys_server.Journey02ArmAndEmit.test_a_person_arms_confirms_what_was_shown_and_only_then_it_is_on_air",
+      "test_journeys_server.Journey02ArmAndEmit.test_a_mute_between_the_two_orders_leaves_nothing_to_activate",
+      "test_journeys_server.Journey02ArmingOff.test_arming_is_refused_unless_switched_on"
      ],
-     "gap": "The server takes no order to arm or to activate, so no client can do it; only the lost link is checked, in the equipment simulator."
+     "gap": ""
     },
     {
      "id": "J02-7",
+     "gate": "programs",
+     "text": "Studio, the phone and the panel show that summary and, after a lost network, what really happened.",
+     "tests": [
+      "test_journeys.Journey02ArmAndEmit.test_a_lost_link_on_air_is_told_as_it_is"
+     ],
+     "gap": "No client takes part in these journeys; only the lost link is checked, in the equipment simulator."
+    },
+    {
+     "id": "J02-8",
      "gate": "unit",
      "text": "On air is only said with a measured output level.",
      "tests": [],
