@@ -32,7 +32,7 @@ from synwave_sim.facade import PERMISSIONS, Facade, http_server, load_tokens
 ROLES = ("viewer", "operator", "engineer", "service", "administrator", "auditor")
 MAY = {
     "viewer": {"read"},
-    "operator": {"read", "acknowledge", "inhibit", "programme"},
+    "operator": {"read", "acknowledge", "inhibit", "programme", "arm", "transmit"},
     "engineer": {"read", "acknowledge", "configure", "inhibit", "simulate", "programme"},
     "service": {"read", "acknowledge", "inhibit", "clear_fault", "simulate"},
     "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit", "administer"},
