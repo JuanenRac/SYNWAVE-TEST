@@ -229,6 +229,7 @@ class Instruments:
 
         return {
             "plant": dict(plant), "radiating": equipment.radiating(), "pa_powered": equipment.stages["pa"],
+            "input_v": equipment.input_voltage_v(), "load_shed": equipment.shed_level,
             "fan_hours": {index: self._fan_turning_ms.get(index, 0) // 3_600_000 for index in range(1, len(fans) + 1)},
             "drive": load, "fans": fans, "rails": rails, "carrier_power_w": carrier,
             "total_power_w": self.total_power_w(fans, carrier), "energy_wh": self.energy_wh, "clock": self.clock(),
@@ -288,7 +289,7 @@ class Instruments:
         add("psu.dc_ok", float(supply["voltage_min_v"] <= plant["voltage_v"] <= supply["voltage_max_v"])
             if raw["pa_powered"] else None, "bool", "1")
 
-        input_v = config["mains"]["carrier_voltage_v"]
+        input_v = raw["input_v"]
         add("supply.input_voltage", round(input_v + self._noise("input", config["rails"]["noise_v"]), 3), "V")
         add("supply.input_current", round(raw["carrier_power_w"] / input_v, 4), "A")
         add("supply.input_power", round(raw["carrier_power_w"], 3), "W")
@@ -299,7 +300,7 @@ class Instruments:
             add("supply.rail_current", round(current, 3), "A", name)
             add("supply.rail_power", round(voltage * current, 3), "W", name)
 
-        add("supply.load_shed", 0.0, "enum")  # this model never switches a load off
+        add("supply.load_shed", float(raw["load_shed"]), "enum")
 
         for name in ("board", "compute", "fpga", "dac", "clock", "inlet", "outlet", "heatsink_base"):
             add(f"thermal.{name}_temperature", raw["temperatures"][name], "degC")

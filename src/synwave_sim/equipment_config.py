@@ -20,7 +20,7 @@ INTEGERS = {
     "seed", "period_ms", "freshness_ms", "mute_confirm_ms", "silence_ticks", "return_ticks", "capacity_units",
     "default_service_units", "foldback_min_percent", "foldback_step_percent", "reading_stale_ticks", "ramp_ticks",
     "rail_timeout_ticks", "count",
-    "no_content_off_ticks", "content_return_ticks", "ramp_percent",
+    "no_content_off_ticks", "content_return_ticks", "ramp_percent", "start_ticks", "next_ticks", "restore_ticks",
 }
 TEXTS = {"ensemble_id", "ensemble_label", "block"}
 Config = dict[str, dict[str, float]]
@@ -57,6 +57,9 @@ def _check(c: Config) -> None:
         "fans: between 1 and 16, turning when commanded":
             1 <= c["fans"]["count"] <= 16 and c["fans"]["max_rpm"] > 0 and 0 < c["fans"]["minimum_percent"] <= 100,
         "fans.slow_factor must be between 0 and 0.8": 0 < c["fans"]["slow_factor"] < 0.8,
+        "shed: sag < below < above, the sag under the threshold and the return over it":
+            0 < c["shed"]["sag_voltage_v"] < c["shed"]["below_v"] < c["shed"]["above_v"] < c["mains"]["carrier_voltage_v"],
+        "shed: every wait is at least 1 tick": min(c["shed"][name] for name in ("start_ticks", "next_ticks", "restore_ticks")) >= 1,
         "mains: voltages and efficiencies must be positive":
             c["mains"]["voltage_v"] > c["mains"]["noise_v"] >= 0 and c["mains"]["carrier_voltage_v"] > 0
             and 0 < c["mains"]["efficiency"] <= 1 and 0 < c["mains"]["carrier_efficiency"] <= 1,

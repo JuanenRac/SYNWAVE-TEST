@@ -267,6 +267,27 @@ class MuteTest(unittest.TestCase):
         self.assertEqual(rf_condition("FAULT_MUTED", True), "FAULT-MUTED")
 
 
+class LoadSheddingTest(unittest.TestCase):
+    def test_loads_go_off_in_order_and_come_back_without_touching_the_rf(self):
+        equipment = Equipment()
+        equipment.start()
+        equipment.run(10)
+        equipment.on_air()
+        seen = []
+        equipment.inject("input_sag")
+        for step in range(100):
+            if step == 30:
+                equipment.inject("input_sag", False)
+            equipment.tick()
+            level = next(r["value"] for r in equipment.telemetry() if r["metric_id"] == "supply.load_shed")
+            self.assertEqual(level, equipment.shed_level)
+            self.assertEqual("PWR_LOAD_SHED" in codes(equipment), level > 0)
+            self.assertTrue(equipment.radiating())
+            if not seen or seen[-1] != level:
+                seen.append(level)
+        self.assertEqual(seen, [0, 1, 2, 1, 0])
+
+
 class ScenarioTest(unittest.TestCase):
     def test_every_scenario_raises_what_it_says_and_holds_the_rules(self):
         for name, scenario in SCENARIOS.items():

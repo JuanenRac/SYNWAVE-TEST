@@ -37,7 +37,7 @@ EQUIPMENT_FAULTS = (
     "audio_main_silence", "audio_backup_silence", "dab_input_lost", "rds_fault", "high_vswr", "open_load",
     "forward_overpower", "cooling_failure", "supply_undervoltage", "supply_overvoltage", "supply_overcurrent",
     "supply_no_start", "pa_sensor_lost", "pa_sensor_impossible", "interlock_open", "fan_failure", "fan_slow",
-    "aux_supply_fault", "frequency_drift", "fm_overdeviation", "fm_pilot_lost", "eti_errors", "edi_loss", "tist_lost",
+    "aux_supply_fault", "input_sag", "frequency_drift", "fm_overdeviation", "fm_pilot_lost", "eti_errors", "edi_loss", "tist_lost",
 )
 FAULTS = SHARED_FAULTS + EQUIPMENT_FAULTS
 
@@ -62,6 +62,7 @@ ALARMS = {
     "DAB_INPUT_LOST": ("ERROR", False),
     "RDS_FAULT": ("WARNING", False),
     "FAN_FAILURE": ("WARNING", False),
+    "PWR_LOAD_SHED": ("WARNING", False),
     "AUX_SUPPLY_VOLTAGE": ("ERROR", False),
     "REFERENCE_FREQUENCY": ("WARNING", False),
     "FM_OVERDEVIATION": ("WARNING", False),
@@ -150,6 +151,8 @@ class Equipment:
         self.stages = {name: False for name in STAGES}
         self.drive_percent = 0
         self.on_air_requested = False
+        self.shed_level = 0  # loads switched off: 1 the service USB, 2 also the front LEDs
+        self._shed_ticks = 0  # how long the input has asked for the next step
         self.mute_request: dict[str, Any] | None = None
         pa, supply = self.config["pa"], self.config["supply"]
         self.plant = {"forward_w": 0.0, "reflected_w": 0.0, "temperature_c": pa["temperature_ambient_c"], "voltage_v": 0.0, "current_a": 0.0}
@@ -287,6 +290,7 @@ class Equipment:
     def tick(self) -> None:
         self.step += 1
         self._update_reference()
+        self._update_loads()
         if self.state == "VALIDATING":
             self._move("PREPARING")
         elif self.state == "STOPPING":
@@ -534,6 +538,27 @@ class Equipment:
         if rail and "supply_overcurrent" in self.faults:
             plant["current_a"] = supply["current_max_a"] * 1.5
 
+    def input_voltage_v(self) -> float:
+        """The input that feeds the electronics, before its noise."""
+        sag = "input_sag" in self.faults
+        return self.config["shed"]["sag_voltage_v"] if sag else self.config["mains"]["carrier_voltage_v"]
+
+    def _update_loads(self) -> None:
+        """Loads that are not needed to stay on air go off in order while the input is low, and come back one at a time in
+        the reverse order. The reference outputs are not among them and the RF is not touched."""
+        shed, voltage = self.config["shed"], self.input_voltage_v()
+        if voltage < shed["below_v"] and self.shed_level < 2:
+            wait, step = shed["start_ticks"] if self.shed_level == 0 else shed["next_ticks"], 1
+        elif voltage > shed["above_v"] and self.shed_level > 0:
+            wait, step = shed["restore_ticks"], -1
+        else:
+            self._shed_ticks = 0
+            return
+        self._shed_ticks += 1
+        if self._shed_ticks >= wait:
+            self.shed_level += step
+            self._shed_ticks = 0
+
     def _update_audio(self) -> None:
         audio = self.config["audio"]
         for name in ("main", "backup"):
@@ -733,6 +758,7 @@ class Equipment:
             "FAN_FAILURE": bool(self.faults & {"fan_failure", "fan_slow", "cooling_failure"})
             and any(f["state"] in ("stopped", "slow") for f in self.instruments.fans()),
             "AUX_SUPPLY_VOLTAGE": "aux_supply_fault" in self.faults,
+            "PWR_LOAD_SHED": self.shed_level > 0,
             "REFERENCE_FREQUENCY": "frequency_drift" in self.faults,
             "FM_OVERDEVIATION": "fm_overdeviation" in self.faults and self.stages["exciter"],
             "FM_PILOT_LOST": "fm_pilot_lost" in self.faults and self.stages["exciter"],
