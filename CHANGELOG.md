@@ -19,6 +19,7 @@ All notable changes to this project are documented here.
 - The end-to-end journey of a station at rest expects exactly the quantities that cannot be read without a carrier as unavailable, and every other one as valid.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.
+- The sign-in journey expects the server to tell an operator the `arm` and `transmit` permissions. The simulated equipment still has no route that arms or transmits.
 
 ## [0.0.3] - Simulated station and end-to-end tests
 
