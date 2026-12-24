@@ -45,6 +45,8 @@ PERMISSIONS = {
     "audit": ("administrator", "auditor"),
     # Nor are the input modules: the simulated equipment has none to authorize.
     "administer": ("administrator",),
+    # Nor the stored ceiling of the output level: the simulated equipment keeps none.
+    "level_ceiling": ("administrator",),
 }
 ERRORS = {
     "INVALID_SCHEMA": (400, False), "PAYLOAD_TOO_LARGE": (413, False), "UNAUTHENTICATED": (401, False),

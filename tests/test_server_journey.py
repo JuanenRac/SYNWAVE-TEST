@@ -35,7 +35,7 @@ MAY = {
     "operator": {"read", "acknowledge", "inhibit", "programme", "arm", "transmit"},
     "engineer": {"read", "acknowledge", "configure", "inhibit", "simulate", "programme"},
     "service": {"read", "acknowledge", "inhibit", "clear_fault", "simulate"},
-    "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit", "administer"},
+    "administrator": {"read", "acknowledge", "inhibit", "clear_fault", "audit", "administer", "level_ceiling"},
     "auditor": {"audit"},
 }
 
@@ -150,7 +150,7 @@ class SignInTest(Journey):
 
 # Without a carrier (the server is not told to pretend one) and with EDI off, as from the factory, these have no figure.
 UNREAD_AT_REST = {"pa.vswr", "pa.efficiency", "pa.input_level", "frequency.carrier_error", "frequency.output_level", "dab.mer",
-                  "dab.edi_lost_packets"}
+                  "dab.edi_lost_packets", "frequency.level_ceiling"}
 
 
 @unittest.skipUnless(SERVER_DIR, SKIP)
