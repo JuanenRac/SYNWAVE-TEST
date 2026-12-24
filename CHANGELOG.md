@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The end-to-end tests of a changed or removed line of the audit change it in the database where SYNWAVE-SERVER now keeps it.
 - Simulated equipment: after a configurable time with no valid audio at all (`AUDIO_NO_CONTENT`) the FM carrier goes down with a ramp and returns only while the unit is still on air and healthy, and a DAB ensemble is stopped; the time without the reference keeps adding up until the reference has been good for a configurable while, and a `HOLDOVER_NOTICE` event comes before the period ends. New scenario `audio_no_content`; requirements J06-4 and J10-4 of the matrix now have tests. Simulation only.
 - Copies of the SYNWAVE-CORE catalog (1.2) and DAB telemetry schema brought up to date; the simulated equipment gives the heatsink base temperature, the running hours of each fan, the load shedding state (it never switches a load off) and the level ceiling (unavailable: none is stored).
 - Matrix of requirements, tests and gates (`tests/matrix.json`, `docs/MATRIX.md`): `tools/matrix_report.py` runs the named tests and writes the report, and the workflow `matrix.yml` publishes it on every change. A requirement without a test, with a skipped test or that only the physical unit can close is never shown as covered.
