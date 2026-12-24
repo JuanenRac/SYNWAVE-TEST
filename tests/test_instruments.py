@@ -23,9 +23,9 @@ from synwave_sim.instruments import vswr
 
 CONTRACTS = Path(__file__).with_name("contracts")
 DIGESTS = {
-    "quantities.json": "48156474837a756405b262706fbf72e93b00c12be2767ed7bf6e1e240ff401cd",
+    "quantities.json": "18896acf12ea1b21f1b812da916ad54b468044268d9161021f19f28b8128839a",
     "fm-telemetry.schema.json": "59d3859a3227ec6a79e2e455799506ce8616517eecf166fdbd1ede9a5cbc667f",
-    "dab-telemetry.schema.json": "d1f4a9796d75d8d661eaf152cb39ffb1e48594e33280218026c6446006e5b7c2",
+    "dab-telemetry.schema.json": "8b51972b9b988916ca697401d802f2e293a88ba0cb8db59f7b8c4e059da5e596",
     "telemetry.schema.json": "6d20165bd07bc9a7bf50297f56f8bf1daa311b407069757a8b7cab67861f8c04",
 }
 

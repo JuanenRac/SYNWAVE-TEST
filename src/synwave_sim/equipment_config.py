@@ -20,6 +20,7 @@ INTEGERS = {
     "seed", "period_ms", "freshness_ms", "mute_confirm_ms", "silence_ticks", "return_ticks", "capacity_units",
     "default_service_units", "foldback_min_percent", "foldback_step_percent", "reading_stale_ticks", "ramp_ticks",
     "rail_timeout_ticks", "count",
+    "no_content_off_ticks", "content_return_ticks", "ramp_percent",
 }
 TEXTS = {"ensemble_id", "ensemble_label", "block"}
 Config = dict[str, dict[str, float]]
@@ -38,6 +39,9 @@ def _check(c: Config) -> None:
         "chain.freshness_ms must not be shorter than chain.period_ms": 0 < chain["period_ms"] <= chain["freshness_ms"],
         "chain.mute_confirm_ms must not be shorter than chain.period_ms": chain["mute_confirm_ms"] >= chain["period_ms"],
         "audio ticks must be at least 1": c["audio"]["silence_ticks"] >= 1 and c["audio"]["return_ticks"] >= 1,
+        "audio: the time without content must be longer than the silence, and the return at least 1 tick":
+            c["audio"]["no_content_off_ticks"] > 0 and c["audio"]["content_return_ticks"] >= 1,
+        "audio.ramp_percent must be from 1 to 100": 1 <= c["audio"]["ramp_percent"] <= 100,
         "mux: a service must fit in the capacity": 0 < c["mux"]["default_service_units"] <= c["mux"]["capacity_units"],
         "pa: nominal < forward trip": 0 < pa["nominal_power_w"] < pa["forward_trip_w"],
         "pa: reflected release < foldback < trip": 0 < pa["reflected_release_w"] < pa["reflected_foldback_w"] < pa["reflected_trip_w"],

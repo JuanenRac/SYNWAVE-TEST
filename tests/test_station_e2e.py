@@ -19,6 +19,7 @@ import json
 import os
 import secrets
 import shutil
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -26,6 +27,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from test_server_acceptance import SERVER_DIR
@@ -443,12 +445,14 @@ class AuditChainTest(StationCase):
             self.client("operator").inhibit_rf()
 
     def rewrite(self, change):
-        """Stops the server, changes the saved audit by hand and starts it again."""
+        """Stops the server, changes the saved audit in its database by hand and starts it again."""
         self.station.stop()
-        path = self.folder / "data" / "state.json"
-        state = json.loads(path.read_text(encoding="utf-8"))
-        change(state["audit"])
-        path.write_text(json.dumps(state), encoding="utf-8")
+        with closing(sqlite3.connect(self.folder / "data" / "synwave.db")) as database, database:
+            entries = [json.loads(line) for (line,) in database.execute("SELECT line FROM audit ORDER BY n")]
+            change(entries)
+            database.execute("DELETE FROM audit")
+            database.executemany("INSERT INTO audit (utc, action, hash, line) VALUES (?, ?, ?, ?)",
+                                 [(e["timestamp_utc"], e["action"], e.get("hash"), json.dumps(e)) for e in entries])
         self.station.start()
 
     def test_the_chain_is_whole_across_a_restart(self):

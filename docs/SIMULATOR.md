@@ -4,7 +4,11 @@
 
 ## Safety
 
-The simulated RF is on only after two explicit orders, `start` and then `on_air`, and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. Neither the HTTP routes nor the MQTT topics can give those orders; only a test or a scenario can. `on_air` also needs `SIGNAL_READY` (the audio input in use is not silent and a multiplex in use gets its input); losing the signal later does not stop an emission.
+The simulated RF is on only after two explicit orders, `start` and then `on_air`, and nothing turns it on again by itself: not the end of a fault, of an inhibit or of a lost link. Neither the HTTP routes nor the MQTT topics can give those orders; only a test or a scenario can. `on_air` also needs `SIGNAL_READY` (the audio input in use is not silent and a multiplex in use gets its input); losing the signal later does not stop an emission at once.
+
+When no input has had valid audio for `audio.no_content_off_ticks`, `AUDIO_NO_CONTENT` is raised. Without DAB services the FM carrier goes down with a ramp (`audio.ramp_percent` per step) while the unit stays on air, and it comes back only after `audio.content_return_ticks` of audio with every condition still met: the one case in which the simulated RF returns without a new order. With DAB services the ensemble is stopped and needs new orders.
+
+The time without the reference keeps adding up across short returns and is forgotten only after the reference has been good for `reference.recover_s`. A `HOLDOVER_NOTICE` event is given when `reference.notice_s` or less is left. All these figures are in `equipment.json` and are invented.
 
 ## Faults
 
@@ -18,7 +22,7 @@ The first group has the names and the meaning of the faults of the simulator of 
 | `mute_lost`, `mute_command_lost`, `rf_permit_stuck` | a mute request ends in `RF_MUTE_FEEDBACK_MISMATCH` |
 | `reference_lost` | holdover starts; at its end `CLOCK_HOLDOVER_LIMIT` |
 | `local_only` | the local only lock is shown as set |
-| `audio_main_silence`, `audio_backup_silence` | switch to the backup input, `AUDIO_SILENCE` or `AUDIO_ALL_SILENT` |
+| `audio_main_silence`, `audio_backup_silence` | switch to the backup input, `AUDIO_SILENCE` or `AUDIO_ALL_SILENT`; after a long time, `AUDIO_NO_CONTENT` |
 | `dab_input_lost` | the first service has no input, `DAB_INPUT_LOST` |
 | `rds_fault` | RDS not injected, `RDS_FAULT` |
 | `high_vswr` | the drive folds back, and returns when the antenna does |
