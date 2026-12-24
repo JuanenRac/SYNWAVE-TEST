@@ -147,7 +147,7 @@ class Equipment:
         self.alarms: dict[str, dict[str, Any]] = {}
         self.events: list[dict[str, Any]] = []
         self.listeners: list[Callable[[dict[str, Any]], None]] = []
-        self._sequence = 0
+        self._sequence = 1  # as the server: sequence 0 asks for every event of the boot
         self.stages = {name: False for name in STAGES}
         self.drive_percent = 0
         self.on_air_requested = False
