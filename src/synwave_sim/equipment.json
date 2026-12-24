@@ -1,7 +1,7 @@
 {
   "chain": {"seed": 4321, "period_ms": 100, "freshness_ms": 500, "mute_confirm_ms": 1000},
   "audio": {"silence_dbfs": -60.0, "silence_ticks": 5, "return_ticks": 8, "level_dbfs": -18.0, "noise_db": 1.0},
-  "mux": {"capacity_units": 100, "default_service_units": 20},
+  "mux": {"capacity_units": 864, "default_service_units": 48},
   "pa": {
     "nominal_power_w": 10.0, "power_noise_w": 0.05,
     "forward_trip_w": 11.5,
@@ -12,5 +12,11 @@
     "reading_stale_ticks": 3
   },
   "supply": {"voltage_v": 12.0, "voltage_min_v": 11.0, "voltage_max_v": 13.0, "current_max_a": 4.0, "ramp_ticks": 3, "rail_timeout_ticks": 10},
-  "reference": {"holdover_fm_s": 3.0, "holdover_dab_s": 1.0}
+  "reference": {"holdover_fm_s": 3.0, "holdover_dab_s": 1.0},
+  "fans": {"count": 3, "max_rpm": 3000.0, "minimum_percent": 30.0, "start_above_ambient_c": 5.0, "speed_noise_rpm": 15.0, "slow_factor": 0.5, "current_max_a": 0.3, "voltage_v": 12.0, "failure_rise_c": 8.0},
+  "rails": {"compute_v": 5.0, "compute_a": 1.2, "fpga_v": 5.0, "fpga_a": 0.9, "general_v": 5.0, "general_a": 0.5, "dac_module_v": 12.0, "dac_module_a": 0.3, "safety_v": 3.3, "safety_a": 0.1, "noise_v": 0.01, "noise_a": 0.01, "fault_factor": 0.85},
+  "mains": {"voltage_v": 230.0, "noise_v": 1.5, "efficiency": 0.85, "standby_w": 2.0, "carrier_voltage_v": 24.0, "carrier_efficiency": 0.9},
+  "clock": {"locked_error_ppb": 0.5, "noise_ppb": 0.2, "holdover_drift_ppb_s": 2.0, "drift_fault_ppb": 800.0, "satellites": 9},
+  "fm": {"frequency_mhz": 98.5, "preemphasis_us": 50.0, "audio_deviation_khz": 55.0, "deviation_limit_khz": 75.0, "pilot_deviation_khz": 6.75, "rds_deviation_khz": 2.0, "mpx_power_dbr": -3.0},
+  "dab": {"frequency_mhz": 227.36, "block": "12C", "ensemble_id": "CFFF", "ensemble_label": "SIM ENSEMBLE", "tist_offset_ms": 500.0}
 }

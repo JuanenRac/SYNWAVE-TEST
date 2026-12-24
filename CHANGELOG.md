@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The simulated equipment gives every quantity of the SYNWAVE-CORE catalog (amplifier and its supply, supply of the carrier and rails, consumption and energy, temperatures, fans, frequency and reference, FM, DAB, system) and the FM and DAB snapshots with sub-channels, services, FIC, ETI, EDI and time stamp. All of it is marked `SIMULATED`, a figure that cannot be read is null, and the tests check every scenario against copies of the catalog and schemas. `GET /api/v1/sim/readings` serves it.
+- `python -m synwave_sim feed [scenario] [seed] [--steps n] [--realtime]`: one JSON line per step, so that a program can consume the simulator without a network. `serve` takes `--scenario` and `--seed`.
+- New faults and scenarios: a fan that stops or turns slowly, an auxiliary rail that sags, a drifting reference, too much FM deviation, a lost stereo pilot, ETI errors, lost EDI packets and a lost time stamp, each with its alarm; and `on_air`, which starts and stays.
+
+### Changed
+
+- The DAB multiplex of the simulated equipment has the 864 capacity units of mode I, with 48 units for a new service. `sim.fan.speed` is the mean of the fans.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.
 

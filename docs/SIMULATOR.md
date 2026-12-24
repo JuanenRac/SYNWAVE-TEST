@@ -1,6 +1,6 @@
 # The simulated equipment
 
-`synwave_sim.equipment` is a whole equipment for tests: audio inputs, DAB multiplex status, RDS, the transmitter chain, the power amplifier and supply with their protections, the reference clock, alarms, events and telemetry. Nothing here transmits or reaches hardware, and every figure (`src/synwave_sim/equipment.json`) is invented.
+`synwave_sim.equipment` is a whole equipment for tests: audio inputs, DAB multiplex, FM multiplex and RDS, the transmitter chain, the power amplifier and supplies with their protections, fans, temperatures, consumption, the reference clock, alarms, events and telemetry. Nothing here transmits or reaches hardware, and every figure (`src/synwave_sim/equipment.json`) is invented.
 
 ## Safety
 
@@ -26,8 +26,28 @@ The first group has the names and the meaning of the faults of the simulator of 
 | `supply_undervoltage`, `supply_overvoltage`, `supply_no_start`, `supply_overcurrent` | `SUPPLY_VOLTAGE` or `SUPPLY_CURRENT` |
 | `pa_sensor_lost`, `pa_sensor_impossible` | one missing sample mutes, repeated or impossible ones trip `PA_SENSOR` |
 | `interlock_open` | the chain stops, `INTERLOCK_OPEN` |
+| `fan_failure`, `fan_slow` | one fan stops or turns slowly, `FAN_FAILURE`; full power goes on while the temperature allows it |
+| `aux_supply_fault` | a rail of the electronics sags, `AUX_SUPPLY_VOLTAGE` |
+| `frequency_drift` | the reference error grows, `REFERENCE_FREQUENCY` |
+| `fm_overdeviation`, `fm_pilot_lost` | `FM_OVERDEVIATION`, `FM_PILOT_LOST` |
+| `eti_errors`, `edi_loss`, `tist_lost` | `DAB_ETI_ERRORS`, `DAB_EDI_LOSS`, `DAB_TIST_LOST` |
 
 The protections follow the ones of SYNWAVE-CONTROL in their kinds (latched trips, fold-back, a reset only when the cause reads as gone, no stage before the supply rail is in its window). A cause that only exists with power on, such as an open load, reads as gone while off and trips again at the next attempt.
+
+## Readings
+
+`Equipment.readings()` gives, in the shapes of SYNWAVE-CORE, one telemetry document for every quantity of its catalog (amplifier, its supply, the supply of the carrier and its rails, temperatures, fans, frequency and reference, FM, DAB and system) and the FM and DAB snapshots, with sub-channels, services, FIC, ETI, EDI and time stamp. Every document says `origin: "SIMULATED"`, a value that cannot be read is null and never zero, and a reading that is old or not valid carries no value. The copies of the catalog and of the schemas in `tests/contracts` are those of SYNWAVE-CORE and the tests check every scenario against them.
+
+`GET /api/v1/telemetry` keeps the short list of readings of the simulator of SYNWAVE-SERVER. The catalog readings and the snapshots are at `GET /api/v1/sim/readings`, which is not part of the contract.
+
+## Using it without a network
+
+```bash
+python -m synwave_sim feed on_air 1 --realtime     # one JSON line per step, until the scenario ends
+python -m synwave_sim feed fan_failure 3 --steps 600
+```
+
+Each line says `simulated` and holds the step, the state, the new events, the short telemetry, the active alarms, the transmitter view and the readings above. A program such as a server can start it and read its output. The scenario gives the simulated orders; nothing is read from the program.
 
 ## Scenarios
 
@@ -41,8 +61,9 @@ python -m synwave_sim equipment sweep 20           # all of them and made-up one
 
 ```bash
 python -m synwave_sim serve security.json 8471 127.0.0.1:1883
+python -m synwave_sim serve security.json 8471 --scenario on_air --seed 3
 ```
 
-The security file has the format of the one of SYNWAVE-SERVER (the SHA-256 of each token). The program listens on `127.0.0.1` only and serves the reading routes of `/api/v1`, `rf/inhibit`, alarm acknowledgement, `maintenance/clear-fault` and `sim/faults`; with a broker it publishes the four `synwave/server/*` topics. `GET /api/v1/sim/equipment` adds what only the simulator knows (audio, multiplex, RDS, stages, drive); it is not part of the contract. Configuration transactions, users, backups, updates, the audit and the WebSocket are not imitated. The role `auditor` is known: it is told who it is and every reading route is closed to it.
+The security file has the format of the one of SYNWAVE-SERVER (the SHA-256 of each token). The program listens on `127.0.0.1` only and serves the reading routes of `/api/v1`, `rf/inhibit`, alarm acknowledgement, `maintenance/clear-fault` and `sim/faults`; with a broker it publishes the four `synwave/server/*` topics. `GET /api/v1/sim/equipment` adds what only the simulator knows (audio, multiplex, RDS, stages, drive); it is not part of the contract. Without `--scenario` the equipment stays stopped, so most readings are unavailable; with it, whoever starts the program chooses the simulated orders (no request can arm or transmit). Configuration transactions, users, backups, updates, the audit and the WebSocket are not imitated. The role `auditor` is known: it is told who it is and every reading route is closed to it.
 
 The server has no link to any equipment, so the simulator cannot feed it. The end-to-end tests (`tests/test_server_equipment.py`) send the same orders to both and compare alarms, states and messages.

@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | Python 3.11+ |
 | Cible | Poste de développement et CI |
 | Licence | GPL-3.0-or-later |
-| Tests | 239 (`unittest`) |
+| Tests | 279 (`unittest`) |
 
 ## 📡 De quoi il s'agit
 

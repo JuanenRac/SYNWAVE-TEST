@@ -55,7 +55,7 @@ SCENARIOS: dict[str, Scenario] = {
                            alarms=("PA_REFLECTED_POWER",)),
     "forward_overpower": _scenario("too much forward power", _on_air(), _fault("forward_overpower", 30), alarms=("PA_FORWARD_POWER",)),
     "cooling_failure": _scenario("the cooling fails on air", _on_air(), _fault("cooling_failure", 25), steps=90,
-                                 alarms=("PA_OVER_TEMPERATURE",)),
+                                 alarms=("FAN_FAILURE", "PA_OVER_TEMPERATURE")),
     "supply_undervoltage": _scenario("the rail falls on air", _on_air(), _fault("supply_undervoltage", 30), alarms=("SUPPLY_VOLTAGE",)),
     "supply_overvoltage": _scenario("the rail rises on air", _on_air(), _fault("supply_overvoltage", 30), alarms=("SUPPLY_VOLTAGE",)),
     "supply_overcurrent": _scenario("the supply draws too much", _on_air(), _fault("supply_overcurrent", 30), alarms=("SUPPLY_CURRENT",)),
@@ -75,6 +75,19 @@ SCENARIOS: dict[str, Scenario] = {
     "mute_mismatch": _scenario("the RF detector contradicts a mute", _on_air(), _fault("mute_lost", 25), [(30, "inhibit", ())],
                                alarms=("RF_MUTE_FEEDBACK_MISMATCH",)),
     "critical_fault": _scenario("an internal critical fault", _on_air(), _fault("critical_fault", 30), alarms=("SIM_CRITICAL_FAULT",)),
+    "on_air": _scenario("start, on air and stay", _on_air()),
+    "fan_failure": _scenario("one fan stops and the power goes on", _on_air(), _fault("fan_failure", 25), steps=90,
+                             alarms=("FAN_FAILURE",)),
+    "fan_slow": _scenario("one fan turns too slowly", _on_air(), _fault("fan_slow", 25, 40), alarms=("FAN_FAILURE",)),
+    "aux_supply": _scenario("an auxiliary rail sags", _on_air(), _fault("aux_supply_fault", 25, 40), alarms=("AUX_SUPPLY_VOLTAGE",)),
+    "frequency_drift": _scenario("the reference drifts", _on_air(), _fault("frequency_drift", 25, 40), alarms=("REFERENCE_FREQUENCY",)),
+    "fm_overdeviation": _scenario("the FM deviation goes over its limit", _on_air(), _fault("fm_overdeviation", 25, 40), dab=False,
+                                  alarms=("FM_OVERDEVIATION",)),
+    "fm_pilot_lost": _scenario("the stereo pilot disappears", _on_air(), _fault("fm_pilot_lost", 25, 40), dab=False,
+                               alarms=("FM_PILOT_LOST",)),
+    "eti_errors": _scenario("the ETI output has errors", _on_air(), _fault("eti_errors", 25, 40), alarms=("DAB_ETI_ERRORS",)),
+    "edi_loss": _scenario("EDI packets are lost", _on_air(), _fault("edi_loss", 25, 40), alarms=("DAB_EDI_LOSS",)),
+    "tist_lost": _scenario("the frames carry no time stamp", _on_air(), _fault("tist_lost", 25, 40), alarms=("DAB_TIST_LOST",)),
 }
 
 
@@ -105,6 +118,21 @@ def random_scenario(seed: int, steps: int = 120) -> Scenario:
     return Scenario(f"made up from seed {seed}", tuple(orders), steps, dab=rng.random() < 0.5)
 
 
+def give(equipment: Equipment, order: str, arguments: tuple[Any, ...]) -> tuple[list[str], str | None]:
+    """Give one order of a scenario; the alarms it cleared and the error code when it was refused."""
+    cleared: list[str] = []
+    try:
+        if order == "clear_all":
+            for alarm_id in [a["alarm_id"] for a in equipment.alarms.values() if a["active"] and a["latched"]]:
+                equipment.clear_fault(alarm_id)
+                cleared.append(alarm_id)
+        else:
+            getattr(equipment, order)(*arguments)
+    except Refused as refusal:
+        return cleared, refusal.code
+    return cleared, None
+
+
 def run(name: str, seed: int = 1, scenario: Scenario | None = None, config: dict | None = None) -> Run:
     """Run a scenario and check the safety rules after every step."""
     scenario = scenario or SCENARIOS[name]
@@ -117,17 +145,13 @@ def run(name: str, seed: int = 1, scenario: Scenario | None = None, config: dict
         for at, order, arguments in scenario.orders:
             if at != step:
                 continue
-            try:
-                if order == "clear_all":
-                    for alarm_id in [a["alarm_id"] for a in equipment.alarms.values() if a["active"] and a["latched"]]:
-                        equipment.clear_fault(alarm_id)
-                        cleared.add(alarm_id)
-                else:
-                    getattr(equipment, order)(*arguments)
-                    allowed = allowed or order == "on_air"
-                    allowed = allowed and order not in ("stop", "inhibit")
-            except Refused as refusal:
-                result.refused.append((step, order, refusal.code))
+            closed, refused = give(equipment, order, arguments)
+            cleared.update(closed)
+            if refused is not None:
+                result.refused.append((step, order, refused))
+            elif order != "clear_all":
+                allowed = allowed or order == "on_air"
+                allowed = allowed and order not in ("stop", "inhibit")
         equipment.tick()
         broken = []
         if equipment.radiating():
