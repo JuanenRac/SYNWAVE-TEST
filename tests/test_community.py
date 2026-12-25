@@ -37,7 +37,7 @@ class CommunityComparisonTest(unittest.TestCase):
 
     def test_a_figure_below_the_community_program_is_marked(self):
         page = report.render(FUNCTIONS, {"checks": {"audio.aac": {"pass": False, "text": "closer in 1 of 5 cases"}}})
-        self.assertIn("**below the community program:** closer in 1 of 5 cases", page)
+        self.assertIn("**not met:** closer in 1 of 5 cases", page)
 
     def test_the_pins_are_whole_commits(self):
         pins = json.loads((ROOT / "tools" / "community" / "pins.json").read_text(encoding="utf-8"))

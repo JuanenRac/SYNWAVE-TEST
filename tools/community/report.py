@@ -55,7 +55,7 @@ def measured(results: dict, key: str | None) -> str:
     found = results.get("checks", {}).get(key)
     if found is None:
         return "not measured here"
-    return ("" if found["pass"] else "**below the community program:** ") + found["text"]
+    return ("" if found["pass"] else "**not met:** ") + found["text"]
 
 
 def render(functions: dict, results: dict) -> str:
