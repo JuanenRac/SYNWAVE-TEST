@@ -3,7 +3,8 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-# Only on a pull request that changes the comparison (and by hand): no schedule. The community programs are installed or
+# Only on a pull request that changes tools/community: no schedule, and no run by hand or on main, so nothing that comes
+# from a pull request ever runs with the cache of the default branch. The community programs are installed or
 # built on the runner only and run as programs; none of their code is in this repository. Simulated data, no radio.
 # Belongs to this repository alone; ci.yml is written by SYNWAVE-DOCS.
 
@@ -12,9 +13,7 @@ name: Community comparison
 on:
   pull_request:
     paths:
-      - ".github/workflows/community.yml"
       - "tools/community/**"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,12 +36,11 @@ jobs:
         id: change
         env:
           BEFORE: ${{ github.event.before }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           # The paths filter of a pull request looks at all of it: a push that only records the figures is not measured again.
           run=yes
-          if [ -n "$BEFORE" ] && git fetch -q --depth 1 origin "$BEFORE" "$HEAD" \
-              && git diff --quiet "$BEFORE" "$HEAD" -- tools/community .github/workflows/community.yml; then run=no; fi
+          if [ -n "$BEFORE" ] && git fetch -q --depth 1 origin "$BEFORE" \
+              && git diff --quiet "$BEFORE" HEAD -- tools/community; then run=no; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Install the community programs
         if: steps.change.outputs.run == 'yes'
