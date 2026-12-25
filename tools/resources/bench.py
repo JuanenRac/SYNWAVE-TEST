@@ -11,7 +11,8 @@
 SIMULATED data, files only, no radio. Run tools/community/setup.sh first (Ubuntu 24.04, x86-64 or ARM64) and install
 the `time` package. The SYNWAVE repositories are fetched at the commits of pins.json and built in the work directory;
 the community programs are only run. Each case stands alone: one that fails is written down as failed and the others go
-on. Exit code 1 if any failed.
+on. Exit code 1 if a piece of SYNWAVE or a whole section could not be measured; a community program that fails on a
+processor is written down and the run stands.
 """
 from __future__ import annotations
 
@@ -46,6 +47,7 @@ class Bench:
         self.repeat = repeat
         self.rows: list[dict] = []
         self.failed: list[str] = []
+        self.broken = False  # a piece of SYNWAVE, or a whole section, could not be measured
 
     def side(self, program: str, command: list, seconds: float, repeat: int | None = None, codes: tuple = (0,),
              **options) -> dict:
@@ -71,6 +73,7 @@ class Bench:
             except Exception as error:
                 traceback.print_exc()
                 self.failed.append(f"{area}: {function}: {name or 'SYNWAVE'}: {str(error)[-300:]}")
+                self.broken = self.broken or name is None
                 continue
             if name is None:
                 row["ours"] = found
@@ -172,11 +175,12 @@ ENCODER_CASES = (
     ("DAB+ HE-AAC v2 32 kbit/s", "aac", 32, "sbr = on\nps = on\n", ["--ps"]),
     ("DAB Layer II 128 kbit/s", "mp2", 128, "", ["--dab"]),
 )
-ENCODER_FRAMES = 12_500  # five minutes
+#: One minute: ODR-AudioEnc does not go as fast as it can with a file, so a longer signal only makes the run longer.
+ENCODER_FRAMES = 2_500
 
 
 def material(folder: Path) -> None:
-    """A signal of 12 s with tones and noise, different on each side; and the same one repeated to five minutes."""
+    """A signal of 12 s with tones and noise, different on each side; and the same one repeated to the length the encoders work through."""
     import numpy as np
     rate = 48000
     t = np.arange(rate * 12) / rate
@@ -240,7 +244,7 @@ def programme_data(bench: Bench) -> None:
     (folder / "dls.txt").write_text(chain_check.LABEL + "\n", encoding="utf-8")
     encoderd = bench.ctx.program("SYNWAVE-ENCODER", "synwave-encoderd")
     seconds = ENCODER_FRAMES * 0.024
-    with_pad = encoder_settings(folder, "pad", "aac", 128, "", True)
+    with_pad = encoder_settings(folder, "withpad", "aac", 128, "", True)
     plain = encoder_settings(folder, "plain", "aac", 128, "", False)
     script = folder / "odr.sh"
     script.write_text("#!/bin/bash\n"
@@ -265,10 +269,10 @@ def programme_data(bench: Bench) -> None:
         ["odr-audioenc", "-i", "long.wav", "-b", "128", "--aaclc", "-o", "plain.odr"], cwd=folder))
 
     def ours() -> dict:
-        found = written(folder, "pad.out", 128, lambda: bench.side(
+        found = written(folder, "withpad.out", 128, lambda: bench.side(
             "synwave-encoderd with PAD", [encoderd, "--config", with_pad], seconds, cwd=folder))
         written(folder, "plain.out", 128, lambda: community.run([encoderd, "--config", plain], cwd=folder))
-        if (folder / "pad.out").read_bytes() == (folder / "plain.out").read_bytes():
+        if (folder / "withpad.out").read_bytes() == (folder / "plain.out").read_bytes():
             raise RuntimeError("the encoder gave no programme data")
         return found
 
@@ -387,16 +391,21 @@ def main() -> int:
         except Exception as error:  # one section that cannot run must not hide the figures of the others
             traceback.print_exc()
             bench.failed.append(f"{name}: {str(error)[-300:]}")
-    versions = bench.ctx.work / "tools" / "versions.txt"
-    result = {"simulated": True, "machine": machine(), "synwave": PINS,
-              "community": versions.read_text(encoding="utf-8").split("\n")[:-1] if versions.is_file() else [],
-              "sections": names, "failed": bench.failed, "rows": bench.rows}
-    options.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+            bench.broken = True
+        write(bench, names, options.out)  # kept after each section: a run cut short still leaves its figures
     for failure in bench.failed:
         print("RESOURCE_BENCH=FAIL", failure)
     if not bench.failed:
         print("RESOURCE_BENCH=DONE")
-    return 1 if bench.failed else 0
+    return 1 if bench.broken else 0
+
+
+def write(bench: Bench, names: list[str], out: Path) -> None:
+    versions = bench.ctx.work / "tools" / "versions.txt"
+    result = {"simulated": True, "machine": machine(), "synwave": PINS,
+              "community": versions.read_text(encoding="utf-8").split("\n")[:-1] if versions.is_file() else [],
+              "sections": names, "failed": bench.failed, "rows": bench.rows}
+    out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
