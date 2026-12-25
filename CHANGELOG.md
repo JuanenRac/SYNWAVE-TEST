@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Bench of processor and memory beside the community programs (`tools/resources/`, workflow `Resource bench`, by hand or on a pull request that changes it): multiplexer, modulator, audio encoder, programme data, analyzer, receiver and demodulator, each against the program that does the same work, on x86-64 and ARM64; the page `docs/RESOURCES.md` lists where SYNWAVE takes more, the largest gain first. Simulation only.
 - README (eight languages): the comparison with the community programs, its pinned versions and the memory seen with ten stations.
 - CI: the workflow `Community comparison` runs on pull requests only (no run by hand, which ran in the context of the default branch).
 - Comparison of the DAB chain with the community programs (`docs/COMMUNITY.md`): function by function, with figures from one program that runs our multiplexer, modulator, analyzer, receiver and demodulator beside ODR-DabMux, ODR-DabMod, etisnoop, dablin, welle.io, dab2eti and eti-cmdline on the same simulated data. The community programs are run as programs; none of their code is included. `tools/community/` repeats it on Ubuntu 24.04, and the workflow `Community comparison` runs it on a pull request that changes it (no schedule). Simulation only.

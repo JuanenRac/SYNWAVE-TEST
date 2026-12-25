@@ -1,0 +1,70 @@
+# =============================================================================
+# SYNWAVE - processor and memory beside the community programs
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# By hand, or on a pull request that changes tools/resources: no schedule. No cache is read or written, so nothing that
+# comes from a pull request reaches another run. The community programs run as programs on the runner only; none of their
+# code is in this repository. Simulated data, no radio. Belongs to this repository alone.
+
+name: Resource bench
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/resources/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Processor and memory (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Does this push change the bench
+        id: change
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # The paths filter of a pull request looks at all of it: a push that only records the figures is not measured again.
+          run=yes
+          if [ -n "$BEFORE" ] && git fetch -q --depth 1 origin "$BEFORE" \
+              && git diff --quiet "$BEFORE" HEAD -- tools/resources tools/community; then run=no; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - name: Install the community programs
+        if: steps.change.outputs.run == 'yes'
+        run: |
+          bash tools/community/setup.sh build/resources/tools
+          sudo apt-get install --yes --no-install-recommends time
+      - name: Measure
+        if: steps.change.outputs.run == 'yes'
+        run: /usr/bin/python3 -u tools/resources/bench.py --work build/resources --out "build/resources/$(uname -m).json"
+      - name: Write the page
+        if: always() && steps.change.outputs.run == 'yes'
+        run: |
+          json="build/resources/$(uname -m).json"
+          test -f "$json" || exit 0
+          /usr/bin/python3 tools/resources/resource_report.py "$json" --out build/resources/RESOURCES.md
+          cat build/resources/RESOURCES.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the figures
+        if: always() && steps.change.outputs.run == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: resources-${{ matrix.runner }}
+          path: build/resources/*.json
+          retention-days: 7
