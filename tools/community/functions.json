@@ -1,0 +1,63 @@
+{
+ "areas": [
+  {"area": "Multiplexer", "theirs": "ODR-DabMux", "ours": "SYNWAVE-MUX", "functions": [
+   ["Audio sub-channels, equal (A, B) and unequal protection", "yes", "yes", "mux.data"],
+   ["Output without structural errors (frames, CRCs, FIC)", "yes", "yes", "mux.errors"],
+   ["Output read the same by an independent analyzer (etisnoop)", "yes", "yes", "mux.etisnoop.ours"],
+   ["Processor load", "yes", "yes", "mux.load"],
+   ["Transmission mode I", "yes", "yes", null],
+   ["Transmission modes II, III and IV", "yes", "no", null],
+   ["Labels, programme type, language, date and time, announcements", "yes", "yes", null],
+   ["Service linking, frequency information, other ensembles, FIG 2 labels", "yes", "yes", null],
+   ["Packet mode: signalling", "yes", "yes", null],
+   ["Packet mode: making the packets", "yes", "no", null],
+   ["ETI and EDI outputs, EDI with PFT and FEC, time stamps", "yes", "yes", null],
+   ["Inputs from EDI, ZeroMQ and files", "yes", "yes", null],
+   ["Changing the services without restarting the multiplex", "partial", "partial", null],
+   ["Remote control while running", "yes", "partial", null]
+  ]},
+  {"area": "Modulator", "theirs": "ODR-DabMod", "ours": "SYNWAVE-RF (in software), SYNWAVE-FPGA (design)", "functions": [
+   ["ETI to I/Q, read back byte for byte", "yes", "yes", "modulator.data"],
+   ["I/Q received by an independent receiver (welle.io)", "yes", "yes", "modulator.welle"],
+   ["Transmission modes I to IV", "yes", "yes", null],
+   ["FIR filter, crest factor reduction", "yes", "yes", null],
+   ["Predistortion", "partial", "simulated", null],
+   ["Transmitter identification (TII)", "yes", "partial", null],
+   ["Single frequency network timing from TIST", "yes", "simulated", null],
+   ["Direct output to software defined radios", "yes", "no", null],
+   ["Tried on the air", "yes", "no", null]
+  ]},
+  {"area": "Audio encoder", "theirs": "ODR-AudioEnc, twolame", "ours": "SYNWAVE-ENCODER", "functions": [
+   ["DAB+: AAC LC, HE-AAC, HE-AAC v2 (closeness to the source)", "yes", "yes", "audio.aac"],
+   ["DAB: MPEG Layer II (closeness to the source)", "yes", "yes", "audio.mp2"],
+   ["ALSA, network and AES67 inputs with clock drift compensation", "yes", "yes", null],
+   ["JACK, VLC and GStreamer inputs", "yes", "no", null],
+   ["EDI output", "yes", "yes", null],
+   ["Listening tests and tries with radio receivers", "yes", "no", null]
+  ]},
+  {"area": "Programme data", "theirs": "ODR-PadEnc", "ours": "SYNWAVE-ENCODER", "functions": [
+   ["Services of the encoder chain read by an independent receiver (welle.io)", "yes", "yes", "pad.services"],
+   ["Dynamic label read by an independent receiver (welle.io)", "yes", "yes", "pad.label"],
+   ["DL Plus and MOT slideshow", "yes", "yes", null],
+   ["Resizing and recompressing pictures", "yes", "no", null],
+   ["Electronic programme guide (SPI)", "partial", "no", null]
+  ]},
+  {"area": "Stream analyzer", "theirs": "etisnoop", "ours": "SYNWAVE-TOOLS", "functions": [
+   ["Reading the FIC: same values", "yes", "yes", "analyzer.agreement"],
+   ["Speed", "yes", "yes", "analyzer.speed"],
+   ["Reading EDI", "no", "yes", null],
+   ["Checks of the FIC against the frames, JSON report", "partial", "yes", null]
+  ]},
+  {"area": "Software receiver", "theirs": "dablin, welle.io", "ours": "SYNWAVE-TOOLS", "functions": [
+   ["DAB and DAB+ sound from ETI and EDI", "yes", "yes", "receiver.sound"],
+   ["Dynamic label and slideshow", "yes", "yes", null],
+   ["Graphical player", "yes", "no", null],
+   ["Live reception from a software defined radio", "yes", "partial", null]
+  ]},
+  {"area": "Demodulator", "theirs": "dab2eti (dabtools), eti-cmdline (eti-stuff), welle.io", "ours": "SYNWAVE-RF-ANALYZER", "functions": [
+   ["I/Q to ETI under noise, frequency and clock errors and echoes", "yes", "yes", "demodulator.bytes"],
+   ["Tried with real reception", "yes", "no", null],
+   ["Spectrum mask and modulation error ratio", "partial", "yes", null]
+  ]}
+ ]
+}

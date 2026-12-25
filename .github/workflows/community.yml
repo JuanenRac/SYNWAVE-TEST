@@ -1,0 +1,67 @@
+# =============================================================================
+# SYNWAVE - DAB chain beside the community programs
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# Only on a pull request that changes the comparison (and by hand): no schedule. The community programs are installed or
+# built on the runner only and run as programs; none of their code is in this repository. Simulated data, no radio.
+# Belongs to this repository alone; ci.yml is written by SYNWAVE-DOCS.
+
+name: Community comparison
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/community.yml"
+      - "tools/community/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Function by function, with figures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Does this push change the comparison
+        id: change
+        env:
+          BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The paths filter of a pull request looks at all of it: a push that only records the figures is not measured again.
+          run=yes
+          if [ -n "$BEFORE" ] && git fetch -q --depth 1 origin "$BEFORE" "$HEAD" \
+              && git diff --quiet "$BEFORE" "$HEAD" -- tools/community .github/workflows/community.yml; then run=no; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - name: Install the community programs
+        if: steps.change.outputs.run == 'yes'
+        run: bash tools/community/setup.sh build/community/tools
+      - name: Measure
+        if: steps.change.outputs.run == 'yes'
+        run: /usr/bin/python3 -u tools/community/measure.py --work build/community --out build/community/results.json
+      - name: Write the page
+        if: always() && steps.change.outputs.run == 'yes'
+        run: |
+          test -f build/community/results.json || exit 0
+          /usr/bin/python3 tools/community/report.py --results build/community/results.json --out build/community/COMMUNITY.md
+          cat build/community/COMMUNITY.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the figures
+        if: always() && steps.change.outputs.run == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: community-comparison
+          path: |
+            build/community/results.json
+            build/community/COMMUNITY.md
+          retention-days: 3
