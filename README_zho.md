@@ -61,6 +61,12 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 
 它代替尚不存在的硬件。仿真结果绝不能作为射频性能的证明。
 
+### 与社区程序对照
+
+SYNWAVE 的 DAB 链路在同一批仿真数据上与 ODR-DabMux、ODR-DabMod、etisnoop、dablin、welle.io、dab2eti 和 eti-cmdline 逐项对照运行：[COMMUNITY.md](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/docs/COMMUNITY.md)。版本已固定，因此可以复现：SYNWAVE 的提交见 [pins.json](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/tools/community/pins.json)，etisnoop 和 ODR-AudioEnc 的提交见 [setup.sh](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/tools/community/setup.sh)，dab2eti 和 eti-cmdline 的提交见 [build_others.sh](https://github.com/JuanenRac/SYNWAVE-RF-ANALYZER/blob/main/tests/chain/build_others.sh)；其他社区程序使用 Ubuntu 24.04 的软件包，列在页面末尾。
+
+该页面测量的是处理器时间，不是内存。内存数据来自在 Raspberry Pi CM5 上的另一项测试：十个电台时，电台服务约占用 1.5 GB 内存和四个内核中的两个。
+
 ## 🔧 当前内容
 
 除了带随机种子、可注入故障的功放模块遥测模拟器，还有一个发射机模型：三个功率级、静音链路、心跳、联锁和温度传感器，延迟和故障按计划注入。契约（版本 1）把观测值和命令表示为简单数据并在两端校验，参考控制器遵循该契约，因此集成场景无需任何其他仓库（进程内或通过管道运行）。测试台带模拟发射机：带监督器的状态机由八个场景驱动，包括优先于任何命令的硬件射频抑制、遥测丢失、高驻波比下的功率回退，以及触发故障的开路负载。安全检查器用大量种子验证每个场景，命令行可列出并运行这些场景。参数保存在严格读取的配置文件中。不会发射任何信号，数值仅作示意。附带测试。它还包含带故障场景的整机模拟器（音频输入、DAB 复用、RDS、发射链、功放与电源保护、时间基准），可在本机按服务器契约的 HTTP 路由和 MQTT 主题提供服务，并与 SYNWAVE-SERVER 端到端比对；另有服务器的黑盒验收测试。任何路由都不会使能或发射。

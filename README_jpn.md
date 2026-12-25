@@ -61,6 +61,12 @@ SYNWAVE は、外部増幅器向けの小信号 RF 出力を持つデジタル F
 
 まだ存在しないハードウェアの代わりを務めます。シミュレーションは RF 性能の証明にはなりません。
 
+### コミュニティのプログラムとの比較
+
+SYNWAVE の DAB 系統は、同じシミュレーションデータを使って ODR-DabMux、ODR-DabMod、etisnoop、dablin、welle.io、dab2eti、eti-cmdline と並べて機能ごとに実行しています：[COMMUNITY.md](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/docs/COMMUNITY.md)。バージョンを固定しているため再現できます。SYNWAVE のコミットは [pins.json](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/tools/community/pins.json)、etisnoop と ODR-AudioEnc のコミットは [setup.sh](https://github.com/JuanenRac/SYNWAVE-TEST/blob/main/tools/community/setup.sh)、dab2eti と eti-cmdline のコミットは [build_others.sh](https://github.com/JuanenRac/SYNWAVE-RF-ANALYZER/blob/main/tests/chain/build_others.sh) にあります。その他のコミュニティのプログラムは Ubuntu 24.04 のパッケージで、ページ末尾に一覧があります。
+
+このページが測っているのはプロセッサー時間で、メモリーではありません。メモリーの数値は Raspberry Pi CM5 での別の試験によるもので、10 局のとき放送局サービスは約 1.5 GB のメモリーと 4 コアのうち 2 コアを使いました。
+
 ## 🔧 現時点の内容
 
 故障を含む増幅モジュールのテレメトリを再現するシード付きシミュレーターに加え、3段の電力ステージ、消音リンク、ハートビート、インターロック、温度センサーを備え、レイテンシと予定に沿って注入される故障を扱う送信機モデルがあります。観測値とコマンドを単純なデータとして定め双方で検証するコントラクト（バージョン1）と、それに従うリファレンスコントローラーにより、統合シナリオは他のリポジトリなしで（プロセス内またはパイプ経由で）動きます。模擬送信機の試験ベンチでは、監視付きの状態機械を8つのシナリオで動かし、あらゆる命令に優先するハードウェアの RF インヒビット、テレメトリ喪失、高 VSWR による出力絞り込み、開放負荷による故障トリップなどを含みます。安全チェッカーが各シナリオを多数のシードで検証し、コマンドラインから一覧表示と実行ができます。パラメーターは厳格に読み込まれる設定ファイルにあります。何も送信せず、数値は例示です。テスト付きです。さらに、障害シナリオを持つ機器全体のシミュレーター（音声入力、DAB マルチプレックス、RDS、送信系、増幅器と電源の保護、時刻基準）があります。サーバー契約の HTTP 経路と MQTT トピックでこのコンピューター上に提供でき、SYNWAVE-SERVER とエンドツーエンドで比較します。サーバーのブラックボックス受け入れテストもあります。どの経路も武装や送信を行いません。
