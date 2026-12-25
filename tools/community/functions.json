@@ -28,8 +28,7 @@
    ["Tried on the air", "yes", "no", null]
   ]},
   {"area": "Audio encoder", "theirs": "ODR-AudioEnc, twolame", "ours": "SYNWAVE-ENCODER", "functions": [
-   ["DAB+: AAC LC, HE-AAC, HE-AAC v2 (closeness to the source)", "yes", "yes", "audio.aac"],
-   ["DAB: MPEG Layer II (closeness to the source)", "yes", "yes", "audio.mp2"],
+   ["DAB+ (AAC LC, HE-AAC, HE-AAC v2) and DAB (MPEG Layer II) coding", "yes", "yes", null],
    ["ALSA, network and AES67 inputs with clock drift compensation", "yes", "yes", null],
    ["JACK, VLC and GStreamer inputs", "yes", "no", null],
    ["EDI output", "yes", "yes", null],

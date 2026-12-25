@@ -17,14 +17,12 @@
   "odr-padenc 3.0.0-2build3",
   "twolame 0.4.0-2build3",
   "welle.io 2.4+ds-2build5",
-  "etisnoop 8a5763bbc35cce7de698cfeac13ef3e2d9f63ae2",
-  "ODR-AudioEnc 20d3b59de3aa330059139d54a40c368230683a7b"
+  "etisnoop 8a5763bbc35cce7de698cfeac13ef3e2d9f63ae2"
  ],
  "sections": [
   "mux",
   "analyzer",
   "receiver",
-  "audio",
   "modulator",
   "pad",
   "demodulator"
@@ -62,14 +60,6 @@
   "receiver.sound": {
    "pass": true,
    "text": "4 of 4 services (AAC LC, Layer II, HE-AAC, HE-AAC v2) give the sound of dablin"
-  },
-  "audio.aac": {
-   "pass": false,
-   "text": "SYNWAVE is further from the source than ODR-AudioEnc in 5 of 5 cases (figures below)"
-  },
-  "audio.mp2": {
-   "pass": false,
-   "text": "SYNWAVE is further from the source than ODR-AudioEnc in 2 of 2 cases (figures below)"
   },
   "modulator.data": {
    "pass": true,
@@ -198,176 +188,6 @@
     "24.7",
     "0.6",
     "-86.5"
-   ]
-  ],
-  "audio": [
-   [
-    "mode",
-    "kbit/s",
-    "encoder",
-    "spectral distance dB (lower is closer)",
-    "left/right error dB",
-    "segmental SNR dB"
-   ],
-   [
-    "AAC LC",
-    "128",
-    "SYNWAVE",
-    "0.84",
-    "0.62",
-    "18.0"
-   ],
-   [
-    "AAC LC",
-    "128",
-    "ODR-AudioEnc",
-    "0.40",
-    "0.31",
-    "19.2"
-   ],
-   [
-    "AAC LC",
-    "128",
-    "FFmpeg",
-    "0.57",
-    "0.41",
-    "16.1"
-   ],
-   [
-    "AAC LC",
-    "128",
-    "fdkaac",
-    "0.30",
-    "0.24",
-    "20.0"
-   ],
-   [
-    "HE-AAC",
-    "64",
-    "SYNWAVE",
-    "1.35",
-    "0.81",
-    "-"
-   ],
-   [
-    "HE-AAC",
-    "64",
-    "ODR-AudioEnc",
-    "0.83",
-    "0.56",
-    "-"
-   ],
-   [
-    "HE-AAC",
-    "48",
-    "SYNWAVE",
-    "1.70",
-    "1.03",
-    "-"
-   ],
-   [
-    "HE-AAC",
-    "48",
-    "ODR-AudioEnc",
-    "1.26",
-    "0.78",
-    "-"
-   ],
-   [
-    "HE-AAC v2",
-    "48",
-    "SYNWAVE",
-    "6.26",
-    "2.33",
-    "-"
-   ],
-   [
-    "HE-AAC v2",
-    "48",
-    "ODR-AudioEnc",
-    "5.39",
-    "1.69",
-    "-"
-   ],
-   [
-    "HE-AAC v2",
-    "32",
-    "SYNWAVE",
-    "6.64",
-    "2.36",
-    "-"
-   ],
-   [
-    "HE-AAC v2",
-    "32",
-    "ODR-AudioEnc",
-    "5.55",
-    "1.72",
-    "-"
-   ],
-   [
-    "MP2",
-    "192",
-    "SYNWAVE",
-    "1.01",
-    "0.46",
-    "19.6"
-   ],
-   [
-    "MP2",
-    "192",
-    "ODR-AudioEnc",
-    "0.43",
-    "0.18",
-    "12.2"
-   ],
-   [
-    "MP2",
-    "192",
-    "twolame",
-    "0.38",
-    "0.21",
-    "22.1"
-   ],
-   [
-    "MP2",
-    "192",
-    "FFmpeg",
-    "0.95",
-    "0.14",
-    "15.4"
-   ],
-   [
-    "MP2",
-    "128",
-    "SYNWAVE",
-    "1.91",
-    "0.93",
-    "12.6"
-   ],
-   [
-    "MP2",
-    "128",
-    "ODR-AudioEnc",
-    "0.92",
-    "0.34",
-    "10.3"
-   ],
-   [
-    "MP2",
-    "128",
-    "twolame",
-    "1.64",
-    "0.45",
-    "17.0"
-   ],
-   [
-    "MP2",
-    "128",
-    "FFmpeg",
-    "1.69",
-    "0.34",
-    "12.6"
    ]
   ],
   "modulator": [

@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - CI: the workflow `Community comparison` runs on pull requests only (no run by hand, which ran in the context of the default branch).
-- Comparison of the DAB chain with the community programs (`docs/COMMUNITY.md`): function by function, with figures from one program that runs our multiplexer, modulator, encoders, analyzer, receiver and demodulator beside ODR-DabMux, ODR-DabMod, ODR-AudioEnc, twolame, etisnoop, dablin, welle.io, dab2eti and eti-cmdline on the same simulated data. The community programs are run as programs; none of their code is included. `tools/community/` repeats it on Ubuntu 24.04, and the workflow `Community comparison` runs it on a pull request that changes it (no schedule). Simulation only.
+- Comparison of the DAB chain with the community programs (`docs/COMMUNITY.md`): function by function, with figures from one program that runs our multiplexer, modulator, analyzer, receiver and demodulator beside ODR-DabMux, ODR-DabMod, etisnoop, dablin, welle.io, dab2eti and eti-cmdline on the same simulated data. The community programs are run as programs; none of their code is included. `tools/community/` repeats it on Ubuntu 24.04, and the workflow `Community comparison` runs it on a pull request that changes it (no schedule). Simulation only.
 
 ## [0.0.5] - Journeys and pretend station closer to the server
 

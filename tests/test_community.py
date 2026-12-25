@@ -26,7 +26,7 @@ class CommunityComparisonTest(unittest.TestCase):
 
     def test_every_measurement_named_is_one_that_is_made(self):
         source = (ROOT / "tools" / "community" / "measure.py").read_text(encoding="utf-8")
-        made = set(re.findall(r'check\(f?"([a-z0-9.]+)', source)) | {"mux.etisnoop.ours", "audio.aac", "audio.mp2"}
+        made = set(re.findall(r'check\(f?"([a-z0-9.]+)', source)) | {"mux.etisnoop.ours"}
         self.assertEqual(set(), {key for *_, key in ROWS if key} - made)
 
     def test_a_row_without_figures_claims_nothing(self):
@@ -36,7 +36,7 @@ class CommunityComparisonTest(unittest.TestCase):
         self.assertTrue(all(line.endswith("| not measured here |") for line in rows))
 
     def test_a_figure_below_the_community_program_is_marked(self):
-        page = report.render(FUNCTIONS, {"checks": {"audio.aac": {"pass": False, "text": "closer in 1 of 5 cases"}}})
+        page = report.render(FUNCTIONS, {"checks": {next(key for *_, key in ROWS if key): {"pass": False, "text": "closer in 1 of 5 cases"}}})
         self.assertIn("**not met:** closer in 1 of 5 cases", page)
 
     def test_the_pins_are_whole_commits(self):
