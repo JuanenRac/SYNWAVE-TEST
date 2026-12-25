@@ -1,0 +1,700 @@
+{
+ "simulated": true,
+ "synwave": {
+  "SYNWAVE-ENCODER": "495f4d1b3669fd977ac55809b53c587cc956974a",
+  "SYNWAVE-MUX": "23c87396d6834e88f8993e6b45bb316658ddc560",
+  "SYNWAVE-TOOLS": "8f29f003b844636206f44acec6c5c0370af6e159",
+  "SYNWAVE-RF": "03a0349744ba17e5989ca3c417eb7f22c17d442a",
+  "SYNWAVE-RF-ANALYZER": "539a95a2a57e7b67c97688289f7715b1b832682e"
+ },
+ "community": [
+  "dablin 1.15.0-1build3",
+  "fdkaac 1.0.0-1build1",
+  "ffmpeg 7:6.1.1-3ubuntu5",
+  "libfaad2 2.11.1-1build1",
+  "odr-dabmod 2.6.0+ds-1build2",
+  "odr-dabmux 4.4.1+ds-1build2",
+  "odr-padenc 3.0.0-2build3",
+  "twolame 0.4.0-2build3",
+  "welle.io 2.4+ds-2build5",
+  "etisnoop 8a5763bbc35cce7de698cfeac13ef3e2d9f63ae2",
+  "ODR-AudioEnc 20d3b59de3aa330059139d54a40c368230683a7b"
+ ],
+ "sections": [
+  "mux",
+  "analyzer",
+  "receiver",
+  "audio",
+  "modulator",
+  "pad",
+  "demodulator"
+ ],
+ "failed": [],
+ "checks": {
+  "mux.data": {
+   "pass": true,
+   "text": "500 of 500 frames carry the same sub-channel bytes as those of ODR-DabMux"
+  },
+  "mux.errors": {
+   "pass": true,
+   "text": "errors found by the inspector: 0 in synwave-muxd, 0 in ODR-DabMux"
+  },
+  "mux.etisnoop.ours": {
+   "pass": true,
+   "text": "synwave-muxd: etisnoop and our inspector differ in 0 of 4250 values"
+  },
+  "mux.etisnoop.odr": {
+   "pass": true,
+   "text": "ODR-DabMux: etisnoop and our inspector differ in 0 of 24676 values"
+  },
+  "mux.load": {
+   "pass": true,
+   "text": "processor seconds per second of multiplex: synwave-muxd under 0.001, ODR-DabMux 0.002"
+  },
+  "analyzer.agreement": {
+   "pass": true,
+   "text": "0 differences with etisnoop in 8915 values"
+  },
+  "analyzer.speed": {
+   "pass": true,
+   "text": "processor time for 12 s of ETI: inspector (Python) 0.16 s, etisnoop (C++) 0.04 s"
+  },
+  "receiver.sound": {
+   "pass": true,
+   "text": "4 of 4 services (AAC LC, Layer II, HE-AAC, HE-AAC v2) give the sound of dablin"
+  },
+  "audio.aac": {
+   "pass": false,
+   "text": "SYNWAVE is further from the source than ODR-AudioEnc in 5 of 5 cases (figures below)"
+  },
+  "audio.mp2": {
+   "pass": false,
+   "text": "SYNWAVE is further from the source than ODR-AudioEnc in 2 of 2 cases (figures below)"
+  },
+  "modulator.data": {
+   "pass": true,
+   "text": "what synwave-dabmod sends comes back byte for byte through synwave-iq2eti"
+  },
+  "modulator.welle": {
+   "pass": true,
+   "text": "welle.io lists 4 of 4 services from synwave-dabmod and 4 from ODR-DabMod"
+  },
+  "pad.services": {
+   "pass": true,
+   "text": "welle.io reads the service labels: Simulated LC, Simulated MP2, Simulated SBR, Simulated PS"
+  },
+  "pad.label": {
+   "pass": true,
+   "text": "welle.io reads the dynamic label of the SYNWAVE encoder"
+  },
+  "demodulator.bytes": {
+   "pass": true,
+   "text": "43 cases of simulated noise, offsets, clock error, echoes and protection profiles: synwave-iq2eti misses no byte where it has to decode"
+  }
+ },
+ "tables": {
+  "mux.figs": [
+   [
+    "FIG",
+    "ODR-DabMux: count",
+    "longest gap (frames)",
+    "synwave-muxd: count",
+    "longest gap (frames)"
+   ],
+   [
+    "0/0",
+    "125",
+    "4",
+    "125",
+    "4"
+   ],
+   [
+    "0/1",
+    "1503",
+    "1",
+    "125",
+    "4"
+   ],
+   [
+    "0/2",
+    "1002",
+    "1",
+    "125",
+    "4"
+   ],
+   [
+    "0/8",
+    "250",
+    "3",
+    "-",
+    "-"
+   ],
+   [
+    "0/9",
+    "251",
+    "2",
+    "125",
+    "4"
+   ],
+   [
+    "0/10",
+    "126",
+    "4",
+    "-",
+    "-"
+   ],
+   [
+    "1/0",
+    "25",
+    "20",
+    "125",
+    "4"
+   ],
+   [
+    "1/1",
+    "100",
+    "8",
+    "500",
+    "3"
+   ]
+  ],
+  "receiver": [
+   [
+    "service",
+    "dablin s",
+    "receiver s",
+    "times real time",
+    "largest difference (LSB)",
+    "rms difference dB"
+   ],
+   [
+    "LC",
+    "11.99",
+    "0.47",
+    "25.5",
+    "0.5",
+    "-86.9"
+   ],
+   [
+    "Layer II",
+    "11.98",
+    "0.89",
+    "13.4",
+    "0.5",
+    "-87.0"
+   ],
+   [
+    "HE-AAC",
+    "11.98",
+    "0.51",
+    "23.4",
+    "0.5",
+    "-86.9"
+   ],
+   [
+    "HE-AAC v2",
+    "11.98",
+    "0.48",
+    "24.7",
+    "0.6",
+    "-86.5"
+   ]
+  ],
+  "audio": [
+   [
+    "mode",
+    "kbit/s",
+    "encoder",
+    "spectral distance dB (lower is closer)",
+    "left/right error dB",
+    "segmental SNR dB"
+   ],
+   [
+    "AAC LC",
+    "128",
+    "SYNWAVE",
+    "0.84",
+    "0.62",
+    "18.0"
+   ],
+   [
+    "AAC LC",
+    "128",
+    "ODR-AudioEnc",
+    "0.40",
+    "0.31",
+    "19.2"
+   ],
+   [
+    "AAC LC",
+    "128",
+    "FFmpeg",
+    "0.57",
+    "0.41",
+    "16.1"
+   ],
+   [
+    "AAC LC",
+    "128",
+    "fdkaac",
+    "0.30",
+    "0.24",
+    "20.0"
+   ],
+   [
+    "HE-AAC",
+    "64",
+    "SYNWAVE",
+    "1.35",
+    "0.81",
+    "-"
+   ],
+   [
+    "HE-AAC",
+    "64",
+    "ODR-AudioEnc",
+    "0.83",
+    "0.56",
+    "-"
+   ],
+   [
+    "HE-AAC",
+    "48",
+    "SYNWAVE",
+    "1.70",
+    "1.03",
+    "-"
+   ],
+   [
+    "HE-AAC",
+    "48",
+    "ODR-AudioEnc",
+    "1.26",
+    "0.78",
+    "-"
+   ],
+   [
+    "HE-AAC v2",
+    "48",
+    "SYNWAVE",
+    "6.26",
+    "2.33",
+    "-"
+   ],
+   [
+    "HE-AAC v2",
+    "48",
+    "ODR-AudioEnc",
+    "5.39",
+    "1.69",
+    "-"
+   ],
+   [
+    "HE-AAC v2",
+    "32",
+    "SYNWAVE",
+    "6.64",
+    "2.36",
+    "-"
+   ],
+   [
+    "HE-AAC v2",
+    "32",
+    "ODR-AudioEnc",
+    "5.55",
+    "1.72",
+    "-"
+   ],
+   [
+    "MP2",
+    "192",
+    "SYNWAVE",
+    "1.01",
+    "0.46",
+    "19.6"
+   ],
+   [
+    "MP2",
+    "192",
+    "ODR-AudioEnc",
+    "0.43",
+    "0.18",
+    "12.2"
+   ],
+   [
+    "MP2",
+    "192",
+    "twolame",
+    "0.38",
+    "0.21",
+    "22.1"
+   ],
+   [
+    "MP2",
+    "192",
+    "FFmpeg",
+    "0.95",
+    "0.14",
+    "15.4"
+   ],
+   [
+    "MP2",
+    "128",
+    "SYNWAVE",
+    "1.91",
+    "0.93",
+    "12.6"
+   ],
+   [
+    "MP2",
+    "128",
+    "ODR-AudioEnc",
+    "0.92",
+    "0.34",
+    "10.3"
+   ],
+   [
+    "MP2",
+    "128",
+    "twolame",
+    "1.64",
+    "0.45",
+    "17.0"
+   ],
+   [
+    "MP2",
+    "128",
+    "FFmpeg",
+    "1.69",
+    "0.34",
+    "12.6"
+   ]
+  ],
+  "modulator": [
+   [
+    "modulator",
+    "PAPR 99.99 % dB",
+    "900-1000 kHz against the block dB",
+    "processor s per s of signal",
+    "synwave-iq2eti: identical frames / written",
+    "welle.io: services received"
+   ],
+   [
+    "synwave-dabmod",
+    "9.56",
+    "-87.7",
+    "0.234",
+    "485 / 485",
+    "4 of 4"
+   ],
+   [
+    "synwave-dabmod without FIR",
+    "9.56",
+    "-34.5",
+    "0.127",
+    "485 / 485",
+    "4 of 4"
+   ],
+   [
+    "ODR-DabMod",
+    "9.56",
+    "-34.5",
+    "0.038",
+    "481 / 481",
+    "4 of 4"
+   ],
+   [
+    "ODR-DabMod with its FIR",
+    "9.56",
+    "-89.3",
+    "0.070",
+    "473 / 473",
+    "4 of 4"
+   ]
+  ],
+  "demodulator": [
+   [
+    "Case",
+    "synwave-iq2eti",
+    "dab2eti",
+    "eti-cmdline"
+   ],
+   [
+    "clean",
+    "473/501 of 473, from 0.1 s",
+    "292/501 of 292, from 4.4 s",
+    "343/501 of 360, from 3.1 s"
+   ],
+   [
+    "snr5",
+    "220/501 of 473, from 0.2 s",
+    "0/501 of 44",
+    "48/501 of 348, from 4.1 s"
+   ],
+   [
+    "snr6",
+    "458/501 of 473, from 0.1 s",
+    "0/501 of 352",
+    "300/501 of 348, from 3.5 s"
+   ],
+   [
+    "snr7",
+    "473/501 of 473, from 0.1 s",
+    "154/501 of 352, from 3.0 s",
+    "330/501 of 348, from 3.5 s"
+   ],
+   [
+    "snr8",
+    "473/501 of 473, from 0.1 s",
+    "277/501 of 352, from 2.9 s",
+    "333/501 of 348, from 3.5 s"
+   ],
+   [
+    "snr9",
+    "473/501 of 473, from 0.1 s",
+    "338/501 of 352, from 2.9 s",
+    "335/501 of 348, from 3.1 s"
+   ],
+   [
+    "snr10",
+    "473/501 of 473, from 0.1 s",
+    "360/501 of 360, from 2.7 s",
+    "335/501 of 348, from 3.1 s"
+   ],
+   [
+    "snr12",
+    "473/501 of 473, from 0.1 s",
+    "360/501 of 360, from 2.7 s",
+    "335/501 of 348, from 3.1 s"
+   ],
+   [
+    "offset-190kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "nothing"
+   ],
+   [
+    "offset-100kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "nothing"
+   ],
+   [
+    "offset-35kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "251/501 of 264, from 5.1 s"
+   ],
+   [
+    "offset-5kHz",
+    "473/501 of 473, from 0.1 s",
+    "340/501 of 340, from 3.2 s",
+    "335/501 of 348, from 3.1 s"
+   ],
+   [
+    "offset+5kHz",
+    "473/501 of 473, from 0.1 s",
+    "380/501 of 380, from 2.3 s",
+    "251/501 of 264, from 5.1 s"
+   ],
+   [
+    "offset+35kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "335/501 of 348, from 3.1 s"
+   ],
+   [
+    "offset+100kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "nothing"
+   ],
+   [
+    "offset+190kHz",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "nothing"
+   ],
+   [
+    "clock-100ppm",
+    "469/501 of 469, from 0.1 s",
+    "165/501 of 428, from 1.1 s",
+    "339/501 of 360, from 3.1 s"
+   ],
+   [
+    "clock-50ppm",
+    "469/501 of 469, from 0.1 s",
+    "428/501 of 428, from 1.1 s",
+    "342/501 of 360, from 3.1 s"
+   ],
+   [
+    "clock+50ppm",
+    "473/501 of 473, from 0.1 s",
+    "428/501 of 428, from 1.1 s",
+    "342/501 of 360, from 3.1 s"
+   ],
+   [
+    "clock+100ppm",
+    "473/501 of 473, from 0.1 s",
+    "412/501 of 428, from 1.1 s",
+    "340/501 of 359, from 3.1 s"
+   ],
+   [
+    "echo_200us_-3dB",
+    "473/501 of 473, from 0.1 s",
+    "412/501 of 428, from 1.1 s",
+    "341/501 of 360, from 3.1 s"
+   ],
+   [
+    "echo_equal_100us",
+    "473/501 of 473, from 0.1 s",
+    "nothing",
+    "154/501 of 360, from 3.6 s"
+   ],
+   [
+    "carrier_interferer",
+    "473/501 of 473, from 0.1 s",
+    "428/501 of 428, from 1.1 s",
+    "342/501 of 360, from 3.1 s"
+   ],
+   [
+    "full_multiplex",
+    "481/501 of 481, from 0.0 s",
+    "400/501 of 400, from 1.8 s",
+    "344/501 of 356, from 3.0 s"
+   ],
+   [
+    "eep0",
+    "473/501 of 473, from 0.2 s",
+    "0/501 of 428",
+    "335/501 of 359, from 3.5 s"
+   ],
+   [
+    "eep1",
+    "473/501 of 473, from 0.2 s",
+    "428/501 of 428, from 1.1 s",
+    "nothing"
+   ],
+   [
+    "eep2",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.1 s",
+    "nothing"
+   ],
+   [
+    "uep0",
+    "481/501 of 481, from 0.0 s",
+    "436/501 of 436, from 1.0 s",
+    "343/501 of 360, from 3.4 s"
+   ],
+   [
+    "uep1",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.1 s",
+    "0/501 of 399"
+   ],
+   [
+    "uep2",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.1 s",
+    "339/501 of 359, from 3.5 s"
+   ],
+   [
+    "uep3",
+    "477/501 of 477, from 0.0 s",
+    "432/501 of 432, from 1.0 s",
+    "339/501 of 359, from 3.4 s"
+   ],
+   [
+    "uep4",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.1 s",
+    "379/501 of 399, from 2.5 s"
+   ],
+   [
+    "uep5",
+    "473/501 of 473, from 0.1 s",
+    "428/501 of 428, from 1.1 s",
+    "375/501 of 399, from 2.5 s"
+   ],
+   [
+    "uep6",
+    "473/501 of 473, from 0.1 s",
+    "428/501 of 428, from 1.1 s",
+    "342/501 of 359, from 3.1 s"
+   ],
+   [
+    "uep7",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.1 s",
+    "339/501 of 359, from 3.5 s"
+   ],
+   [
+    "uep8",
+    "477/501 of 477, from 0.1 s",
+    "432/501 of 432, from 1.0 s",
+    "nothing"
+   ],
+   [
+    "uep9",
+    "481/501 of 481, from 0.0 s",
+    "436/501 of 436, from 1.0 s",
+    "nothing"
+   ],
+   [
+    "mode2_clean",
+    "483/501 of 483, from 0.0 s",
+    "mode I only",
+    "mode I only"
+   ],
+   [
+    "mode3_clean",
+    "484/500 of 484, from 0.0 s",
+    "mode I only",
+    "mode I only"
+   ],
+   [
+    "mode4_clean",
+    "477/501 of 477, from 0.1 s",
+    "mode I only",
+    "mode I only"
+   ],
+   [
+    "mode2_noisy",
+    "483/501 of 483, from 0.0 s",
+    "mode I only",
+    "mode I only"
+   ],
+   [
+    "mode3_noisy",
+    "484/500 of 484, from 0.0 s",
+    "mode I only",
+    "mode I only"
+   ],
+   [
+    "mode4_noisy",
+    "477/501 of 477, from 0.1 s",
+    "mode I only",
+    "mode I only"
+   ]
+  ],
+  "demodulator.speed": [
+   [
+    "Demodulator",
+    "Processor seconds for each second of signal"
+   ],
+   [
+    "synwave-iq2eti",
+    "0.062"
+   ],
+   [
+    "dab2eti",
+    "0.183"
+   ],
+   [
+    "eti-cmdline",
+    "0.684"
+   ]
+  ]
+ }
+}
