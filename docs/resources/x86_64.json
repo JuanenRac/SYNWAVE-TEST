@@ -1,0 +1,715 @@
+{
+ "simulated": true,
+ "machine": {
+  "arch": "x86_64",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "processors": 4
+ },
+ "synwave": {
+  "SYNWAVE-ENCODER": "8c2371cabbb18fc8f582db3998f543b5494c0fd5",
+  "SYNWAVE-MUX": "09217615d188513569df60a3a73129b76d18f830",
+  "SYNWAVE-TOOLS": "aa0b8fd2dfbcb9e71bd2697c4156a20c1a017387",
+  "SYNWAVE-RF": "6338bf84a5d28db562d72064d34688e8e422ed6e",
+  "SYNWAVE-RF-ANALYZER": "6ba1da1fd4f07e58ef9eea69a675dad75ea80d5a"
+ },
+ "community": [
+  "dablin 1.15.0-1build3",
+  "fdkaac 1.0.0-1build1",
+  "ffmpeg 7:6.1.1-3ubuntu5",
+  "libfaad2 2.11.1-1build1",
+  "odr-dabmod 2.6.0+ds-1build2",
+  "odr-dabmux 4.4.1+ds-1build2",
+  "odr-padenc 3.0.0-2build3",
+  "twolame 0.4.0-2build3",
+  "welle.io 2.4+ds-2build5",
+  "etisnoop 8a5763bbc35cce7de698cfeac13ef3e2d9f63ae2",
+  "ODR-AudioEnc 20d3b59de3aa330059139d54a40c368230683a7b"
+ ],
+ "sections": [
+  "mux",
+  "modulator",
+  "encoder",
+  "pad",
+  "analyzer",
+  "receiver",
+  "demodulator"
+ ],
+ "failed": [],
+ "rows": [
+  {
+   "area": "Multiplexer",
+   "function": "ETI of a multiplex, 4 services",
+   "note": "",
+   "ours": {
+    "cpu_s": 1.24,
+    "wall_s": 1.24,
+    "rss_peak_kb": 5080,
+    "rss_steady_kb": 5080,
+    "cores_peak": 1.0253559119807605,
+    "program": "synwave-muxd",
+    "runs": 3,
+    "signal_s": 2400.0,
+    "cpu_per_s": 0.0005166666666666667,
+    "cpu_spread": 4.16666666666667e-06,
+    "processes": {
+     "synwave-muxd": {
+      "rss_peak_kb": 5080,
+      "cpu_s": 1.23
+     }
+    }
+   },
+   "theirs": {
+    "ODR-DabMux": {
+     "cpu_s": 1.96,
+     "wall_s": 1.94,
+     "rss_peak_kb": 13000,
+     "rss_steady_kb": 12568,
+     "cores_peak": 1.032829919120378,
+     "program": "ODR-DabMux",
+     "runs": 3,
+     "signal_s": 2400.0,
+     "cpu_per_s": 0.0008166666666666666,
+     "cpu_spread": 1.666666666666668e-05,
+     "processes": {
+      "odr-dabmux": {
+       "rss_peak_kb": 12568,
+       "cpu_s": 1.96
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Multiplexer",
+   "function": "ETI of a multiplex, 32 services",
+   "note": "",
+   "ours": {
+    "cpu_s": 3.5100000000000002,
+    "wall_s": 3.52,
+    "rss_peak_kb": 5964,
+    "rss_steady_kb": 5952,
+    "cores_peak": 1.0270479658873517,
+    "program": "synwave-muxd",
+    "runs": 3,
+    "signal_s": 2400.0,
+    "cpu_per_s": 0.0014625,
+    "cpu_spread": 8.33333333333334e-06,
+    "processes": {
+     "synwave-muxd": {
+      "rss_peak_kb": 5952,
+      "cpu_s": 3.5
+     }
+    }
+   },
+   "theirs": {
+    "ODR-DabMux": {
+     "cpu_s": 5.369999999999999,
+     "wall_s": 5.19,
+     "rss_peak_kb": 13812,
+     "rss_steady_kb": 13188,
+     "cores_peak": 1.0737771521554378,
+     "program": "ODR-DabMux",
+     "runs": 3,
+     "signal_s": 2400.0,
+     "cpu_per_s": 0.0022374999999999995,
+     "cpu_spread": 2.083333333333363e-05,
+     "processes": {
+      "odr-dabmux": {
+       "rss_peak_kb": 13812,
+       "cpu_s": 5.39
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Modulator",
+   "function": "ETI to I/Q at 2.048 MS/s, without FIR filter",
+   "note": "",
+   "ours": {
+    "cpu_s": 0.52,
+    "wall_s": 0.52,
+    "rss_peak_kb": 7076,
+    "rss_steady_kb": 7076,
+    "cores_peak": 1.0,
+    "program": "synwave-dabmod",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.008666666666666666,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "synwave-dabmod": {
+      "rss_peak_kb": 7088,
+      "cpu_s": 0.51
+     }
+    }
+   },
+   "theirs": {
+    "ODR-DabMod": {
+     "cpu_s": 1.32,
+     "wall_s": 1.0,
+     "rss_peak_kb": 29360,
+     "rss_steady_kb": 29336,
+     "cores_peak": 1.4189148678279069,
+     "program": "ODR-DabMod",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.022000000000000002,
+     "cpu_spread": 0.00033333333333333365,
+     "processes": {
+      "odr-dabmod": {
+       "rss_peak_kb": 30420,
+       "cpu_s": 1.32
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Modulator",
+   "function": "ETI to I/Q at 2.048 MS/s, with FIR filter",
+   "note": "each with its own default filter",
+   "ours": {
+    "cpu_s": 1.1,
+    "wall_s": 1.11,
+    "rss_peak_kb": 11608,
+    "rss_steady_kb": 10072,
+    "cores_peak": 1.0232885478375107,
+    "program": "synwave-dabmod",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.018333333333333333,
+    "cpu_spread": 0.00033333333333333365,
+    "processes": {
+     "synwave-dabmod": {
+      "rss_peak_kb": 11684,
+      "cpu_s": 1.11
+     }
+    }
+   },
+   "theirs": {
+    "ODR-DabMod": {
+     "cpu_s": 3.29,
+     "wall_s": 2.09,
+     "rss_peak_kb": 38352,
+     "rss_steady_kb": 38352,
+     "cores_peak": 1.6470122744412896,
+     "program": "ODR-DabMod",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.05483333333333333,
+     "cpu_spread": 0.002333333333333328,
+     "processes": {
+      "odr-dabmod": {
+       "rss_peak_kb": 38352,
+       "cpu_s": 3.31
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Audio encoder",
+   "function": "DAB+ AAC LC 128 kbit/s",
+   "note": "",
+   "ours": {
+    "cpu_s": 0.88,
+    "wall_s": 0.88,
+    "rss_peak_kb": 9100,
+    "rss_steady_kb": 8996,
+    "cores_peak": 0.9887640449438202,
+    "program": "synwave-encoderd",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.014666666666666666,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "synwave-encoder": {
+      "rss_peak_kb": 9028,
+      "cpu_s": 0.87
+     }
+    }
+   },
+   "theirs": {
+    "ODR-AudioEnc": {
+     "cpu_s": 1.01,
+     "wall_s": 31.22,
+     "rss_peak_kb": 13616,
+     "rss_steady_kb": 12716,
+     "cores_peak": 0.05996697546700971,
+     "program": "ODR-AudioEnc",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.016833333333333332,
+     "cpu_spread": 0.0010000000000000009,
+     "processes": {
+      "odr-audioenc": {
+       "rss_peak_kb": 12760,
+       "cpu_s": 1.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Audio encoder",
+   "function": "DAB+ HE-AAC 64 kbit/s",
+   "note": "",
+   "ours": {
+    "cpu_s": 0.63,
+    "wall_s": 0.63,
+    "rss_peak_kb": 8344,
+    "rss_steady_kb": 8212,
+    "cores_peak": 0.984375,
+    "program": "synwave-encoderd",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.0105,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "synwave-encoder": {
+      "rss_peak_kb": 8328,
+      "cpu_s": 0.62
+     }
+    }
+   },
+   "theirs": {
+    "ODR-AudioEnc": {
+     "cpu_s": 1.09,
+     "wall_s": 16.19,
+     "rss_peak_kb": 13448,
+     "rss_steady_kb": 12572,
+     "cores_peak": 0.09843726898004275,
+     "program": "ODR-AudioEnc",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.018166666666666668,
+     "cpu_spread": 0.00033333333333333365,
+     "processes": {
+      "odr-audioenc": {
+       "rss_peak_kb": 12632,
+       "cpu_s": 1.09
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Audio encoder",
+   "function": "DAB+ HE-AAC v2 32 kbit/s",
+   "note": "",
+   "ours": {
+    "cpu_s": 0.41000000000000003,
+    "wall_s": 0.41,
+    "rss_peak_kb": 9592,
+    "rss_steady_kb": 9536,
+    "cores_peak": 1.0000000000000002,
+    "program": "synwave-encoderd",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.006833333333333334,
+    "cpu_spread": 0.0,
+    "processes": {
+     "synwave-encoder": {
+      "rss_peak_kb": 9520,
+      "cpu_s": 0.4
+     }
+    }
+   },
+   "theirs": {
+    "ODR-AudioEnc": {
+     "cpu_s": 0.64,
+     "wall_s": 15.74,
+     "rss_peak_kb": 13528,
+     "rss_steady_kb": 12676,
+     "cores_peak": 0.07843505991959734,
+     "program": "ODR-AudioEnc",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.010666666666666666,
+     "cpu_spread": 0.0005000000000000004,
+     "processes": {
+      "odr-audioenc": {
+       "rss_peak_kb": 12400,
+       "cpu_s": 0.64
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Audio encoder",
+   "function": "DAB Layer II 128 kbit/s",
+   "note": "",
+   "ours": {
+    "cpu_s": 0.83,
+    "wall_s": 0.83,
+    "rss_peak_kb": 7080,
+    "rss_steady_kb": 7060,
+    "cores_peak": 0.9880952380952381,
+    "program": "synwave-encoderd",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.013833333333333333,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "synwave-encoder": {
+      "rss_peak_kb": 7060,
+      "cpu_s": 0.82
+     }
+    }
+   },
+   "theirs": {
+    "ODR-AudioEnc": {
+     "cpu_s": 0.5800000000000001,
+     "wall_s": 25.75,
+     "rss_peak_kb": 12716,
+     "rss_steady_kb": 11624,
+     "cores_peak": 0.0599029865143129,
+     "program": "ODR-AudioEnc",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.009666666666666667,
+     "cpu_spread": 0.0004999999999999986,
+     "processes": {
+      "odr-audioenc": {
+       "rss_peak_kb": 11624,
+       "cpu_s": 0.6
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Programme data",
+   "function": "AAC LC 128 kbit/s with dynamic label and slideshow",
+   "note": "two processes against one; the slide is small and sent as it is",
+   "ours": {
+    "cpu_s": 0.87,
+    "wall_s": 0.88,
+    "rss_peak_kb": 9148,
+    "rss_steady_kb": 9056,
+    "cores_peak": 0.9886363636363636,
+    "program": "synwave-encoderd with PAD",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.0145,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "synwave-encoder": {
+      "rss_peak_kb": 9084,
+      "cpu_s": 0.87
+     }
+    }
+   },
+   "theirs": {
+    "ODR-AudioEnc + ODR-PadEnc": {
+     "cpu_s": 1.1400000000000001,
+     "wall_s": 31.42,
+     "rss_peak_kb": 27184,
+     "rss_steady_kb": 27184,
+     "cores_peak": 0.07982805977895484,
+     "program": "ODR-AudioEnc + ODR-PadEnc",
+     "runs": 3,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.019000000000000003,
+     "cpu_spread": 0.00033333333333333365,
+     "processes": {
+      "bash": {
+       "rss_peak_kb": 3560,
+       "cpu_s": 0.0
+      },
+      "sleep": {
+       "rss_peak_kb": 1972,
+       "cpu_s": 0.0
+      },
+      "odr-padenc": {
+       "rss_peak_kb": 11132,
+       "cpu_s": 0.1
+      },
+      "odr-audioenc": {
+       "rss_peak_kb": 12696,
+       "cpu_s": 1.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Stream analyzer",
+   "function": "Read five minutes of ETI with 32 services",
+   "note": "the two print different reports, both thrown away",
+   "ours": {
+    "cpu_s": 1.22,
+    "wall_s": 1.23,
+    "rss_peak_kb": 14200,
+    "rss_steady_kb": 13936,
+    "cores_peak": 1.022479400348314,
+    "program": "synwave inspector (Python)",
+    "runs": 3,
+    "signal_s": 300.0,
+    "cpu_per_s": 0.004066666666666666,
+    "cpu_spread": 0.00010000000000000009,
+    "processes": {
+     "python3": {
+      "rss_peak_kb": 13932,
+      "cpu_s": 1.22
+     }
+    }
+   },
+   "theirs": {
+    "etisnoop": {
+     "cpu_s": 3.21,
+     "wall_s": 3.21,
+     "rss_peak_kb": 5056,
+     "rss_steady_kb": 4862,
+     "cores_peak": 1.0239725240129616,
+     "program": "etisnoop",
+     "runs": 3,
+     "signal_s": 300.0,
+     "cpu_per_s": 0.0107,
+     "cpu_spread": 0.00020000000000000017,
+     "processes": {
+      "etisnoop": {
+       "rss_peak_kb": 4968,
+       "cpu_s": 3.18
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Software receiver",
+   "function": "Sound of one LC service from ETI",
+   "note": "dablin keeps to real time, the receiver goes as fast as it can",
+   "ours": {
+    "cpu_s": 0.7000000000000001,
+    "wall_s": 0.7,
+    "rss_peak_kb": 35420,
+    "rss_steady_kb": 35416,
+    "cores_peak": 1.0000000000000002,
+    "program": "synwave receiver (Python)",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.011666666666666667,
+    "cpu_spread": 0.0003333333333333318,
+    "processes": {
+     "python3": {
+      "rss_peak_kb": 35420,
+      "cpu_s": 0.69
+     }
+    }
+   },
+   "theirs": {
+    "dablin": {
+     "cpu_s": 0.38,
+     "wall_s": 59.99,
+     "rss_peak_kb": 9400,
+     "rss_steady_kb": 8724,
+     "cores_peak": 0.03939145255782322,
+     "program": "dablin",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.006333333333333333,
+     "cpu_spread": 0.0,
+     "processes": {
+      "dablin": {
+       "rss_peak_kb": 8724,
+       "cpu_s": 0.38
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Software receiver",
+   "function": "Sound of one Layer II service from ETI",
+   "note": "dablin keeps to real time, the receiver goes as fast as it can",
+   "ours": {
+    "cpu_s": 1.79,
+    "wall_s": 1.8,
+    "rss_peak_kb": 35468,
+    "rss_steady_kb": 35468,
+    "cores_peak": 1.0267664609160432,
+    "program": "synwave receiver (Python)",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.029833333333333333,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "python3": {
+      "rss_peak_kb": 35488,
+      "cpu_s": 1.78
+     }
+    }
+   },
+   "theirs": {
+    "dablin": {
+     "cpu_s": 0.13,
+     "wall_s": 59.98,
+     "rss_peak_kb": 9604,
+     "rss_steady_kb": 8800,
+     "cores_peak": 0.03931479130878889,
+     "program": "dablin",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.0021666666666666666,
+     "cpu_spread": 0.0,
+     "processes": {
+      "dablin": {
+       "rss_peak_kb": 8800,
+       "cpu_s": 0.13
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Software receiver",
+   "function": "Sound of one HE-AAC service from ETI",
+   "note": "dablin keeps to real time, the receiver goes as fast as it can",
+   "ours": {
+    "cpu_s": 1.07,
+    "wall_s": 1.07,
+    "rss_peak_kb": 35568,
+    "rss_steady_kb": 35560,
+    "cores_peak": 1.0238574417442474,
+    "program": "synwave receiver (Python)",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.017833333333333333,
+    "cpu_spread": 0.00033333333333333365,
+    "processes": {
+     "python3": {
+      "rss_peak_kb": 35552,
+      "cpu_s": 1.05
+     }
+    }
+   },
+   "theirs": {
+    "dablin": {
+     "cpu_s": 0.89,
+     "wall_s": 59.98,
+     "rss_peak_kb": 9552,
+     "rss_steady_kb": 8748,
+     "cores_peak": 0.039555808679325774,
+     "program": "dablin",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.014833333333333334,
+     "cpu_spread": 0.0,
+     "processes": {
+      "dablin": {
+       "rss_peak_kb": 8748,
+       "cpu_s": 0.89
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Software receiver",
+   "function": "Sound of one HE-AAC v2 service from ETI",
+   "note": "dablin keeps to real time, the receiver goes as fast as it can",
+   "ours": {
+    "cpu_s": 0.99,
+    "wall_s": 0.99,
+    "rss_peak_kb": 35612,
+    "rss_steady_kb": 35604,
+    "cores_peak": 1.0,
+    "program": "synwave receiver (Python)",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.0165,
+    "cpu_spread": 0.00016666666666666682,
+    "processes": {
+     "python3": {
+      "rss_peak_kb": 35584,
+      "cpu_s": 0.98
+     }
+    }
+   },
+   "theirs": {
+    "dablin": {
+     "cpu_s": 0.83,
+     "wall_s": 59.98,
+     "rss_peak_kb": 9724,
+     "rss_steady_kb": 8840,
+     "cores_peak": 0.019722808937437646,
+     "program": "dablin",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.013833333333333333,
+     "cpu_spread": 0.0,
+     "processes": {
+      "dablin": {
+       "rss_peak_kb": 8840,
+       "cpu_s": 0.82
+      }
+     }
+    }
+   }
+  },
+  {
+   "area": "Demodulator",
+   "function": "I/Q recording to ETI, clean signal",
+   "note": "the other two are made for a tuner: they keep to real time and need seconds to lock. Right frames of 2500: synwave-iq2eti 2485, dab2eti 2440, eti-cmdline 2395",
+   "ours": {
+    "cpu_s": 3.3400000000000003,
+    "wall_s": 3.35,
+    "rss_peak_kb": 13172,
+    "rss_steady_kb": 13088,
+    "cores_peak": 1.0232950218959516,
+    "program": "synwave-iq2eti",
+    "runs": 3,
+    "signal_s": 60.0,
+    "cpu_per_s": 0.05566666666666667,
+    "cpu_spread": 0.0001666666666666705,
+    "processes": {
+     "synwave-iq2eti": {
+      "rss_peak_kb": 13084,
+      "cpu_s": 3.33
+     }
+    }
+   },
+   "theirs": {
+    "dab2eti": {
+     "cpu_s": 7.83,
+     "wall_s": 61.23,
+     "rss_peak_kb": 18004,
+     "rss_steady_kb": 17940,
+     "cores_peak": 0.17995228888976583,
+     "program": "dab2eti",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.1305,
+     "cpu_spread": 0.0,
+     "processes": {
+      "dab2eti": {
+       "rss_peak_kb": 18004,
+       "cpu_s": 7.83
+      }
+     }
+    },
+    "eti-cmdline": {
+     "cpu_s": 7.45,
+     "wall_s": 61.03,
+     "rss_peak_kb": 27116,
+     "rss_steady_kb": 27100,
+     "cores_peak": 0.1576761599251319,
+     "program": "eti-cmdline",
+     "runs": 1,
+     "signal_s": 60.0,
+     "cpu_per_s": 0.12416666666666668,
+     "cpu_spread": 0.0,
+     "processes": {
+      "eti-cmdline-raw": {
+       "rss_peak_kb": 27116,
+       "cpu_s": 7.44
+      }
+     }
+    }
+   }
+  }
+ ]
+}
