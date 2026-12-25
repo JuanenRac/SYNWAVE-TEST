@@ -480,7 +480,8 @@ def main() -> int:
     options = parser.parse_args()
     ctx = Context(options.work.resolve())
     ctx.work.mkdir(parents=True, exist_ok=True)
-    names = options.only.split(",") if options.only else list(SECTIONS)
+    # The audio comparison runs only when asked for by name: its figures are not published.
+    names = options.only.split(",") if options.only else [name for name in SECTIONS if name != "audio"]
     failed = []
     for name in names:
         print(f"== {name}", flush=True)

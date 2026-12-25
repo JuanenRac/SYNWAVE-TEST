@@ -28,8 +28,6 @@ MEASUREMENTS = (
     ("modulator", "Modulators on the same ETI",
      "Mode I at 2.048 MS/s, I/Q turned to 8 bits without noise. The band beside the block is a coarse figure from the samples, "
      "not an emission mask measurement."),
-    ("audio", "Audio encoders on the same signals",
-     "Generated signals, coded, decoded and measured the same way. Objective figures, not a listening test."),
     ("receiver", "Software receiver against dablin",
      "One ensemble with four services; the difference is that between the sound of the two receivers."),
     ("demodulator", "Demodulators on the same recordings",

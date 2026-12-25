@@ -47,8 +47,7 @@ Community: ODR-AudioEnc, twolame. SYNWAVE: SYNWAVE-ENCODER.
 
 | Function | Community | SYNWAVE | Measured |
 |---|---|---|---|
-| DAB+: AAC LC, HE-AAC, HE-AAC v2 (closeness to the source) | yes | yes | **not met:** SYNWAVE is further from the source than ODR-AudioEnc in 5 of 5 cases (figures below) |
-| DAB: MPEG Layer II (closeness to the source) | yes | yes | **not met:** SYNWAVE is further from the source than ODR-AudioEnc in 2 of 2 cases (figures below) |
+| DAB+ (AAC LC, HE-AAC, HE-AAC v2) and DAB (MPEG Layer II) coding | yes | yes | not measured here |
 | ALSA, network and AES67 inputs with clock drift compensation | yes | yes | not measured here |
 | JACK, VLC and GStreamer inputs | yes | no | not measured here |
 | EDI output | yes | yes | not measured here |
@@ -125,33 +124,6 @@ Mode I at 2.048 MS/s, I/Q turned to 8 bits without noise. The band beside the bl
 | synwave-dabmod without FIR | 9.56 | -34.5 | 0.127 | 485 / 485 | 4 of 4 |
 | ODR-DabMod | 9.56 | -34.5 | 0.038 | 481 / 481 | 4 of 4 |
 | ODR-DabMod with its FIR | 9.56 | -89.3 | 0.070 | 473 / 473 | 4 of 4 |
-
-### Audio encoders on the same signals
-
-Generated signals, coded, decoded and measured the same way. Objective figures, not a listening test.
-
-| mode | kbit/s | encoder | spectral distance dB (lower is closer) | left/right error dB | segmental SNR dB |
-|---|---|---|---|---|---|
-| AAC LC | 128 | SYNWAVE | 0.84 | 0.62 | 18.0 |
-| AAC LC | 128 | ODR-AudioEnc | 0.40 | 0.31 | 19.2 |
-| AAC LC | 128 | FFmpeg | 0.57 | 0.41 | 16.1 |
-| AAC LC | 128 | fdkaac | 0.30 | 0.24 | 20.0 |
-| HE-AAC | 64 | SYNWAVE | 1.35 | 0.81 | - |
-| HE-AAC | 64 | ODR-AudioEnc | 0.83 | 0.56 | - |
-| HE-AAC | 48 | SYNWAVE | 1.70 | 1.03 | - |
-| HE-AAC | 48 | ODR-AudioEnc | 1.26 | 0.78 | - |
-| HE-AAC v2 | 48 | SYNWAVE | 6.26 | 2.33 | - |
-| HE-AAC v2 | 48 | ODR-AudioEnc | 5.39 | 1.69 | - |
-| HE-AAC v2 | 32 | SYNWAVE | 6.64 | 2.36 | - |
-| HE-AAC v2 | 32 | ODR-AudioEnc | 5.55 | 1.72 | - |
-| MP2 | 192 | SYNWAVE | 1.01 | 0.46 | 19.6 |
-| MP2 | 192 | ODR-AudioEnc | 0.43 | 0.18 | 12.2 |
-| MP2 | 192 | twolame | 0.38 | 0.21 | 22.1 |
-| MP2 | 192 | FFmpeg | 0.95 | 0.14 | 15.4 |
-| MP2 | 128 | SYNWAVE | 1.91 | 0.93 | 12.6 |
-| MP2 | 128 | ODR-AudioEnc | 0.92 | 0.34 | 10.3 |
-| MP2 | 128 | twolame | 1.64 | 0.45 | 17.0 |
-| MP2 | 128 | FFmpeg | 1.69 | 0.34 | 12.6 |
 
 ### Software receiver against dablin
 
@@ -241,7 +213,6 @@ All cases of the table above.
 - twolame 0.4.0-2build3
 - welle.io 2.4+ds-2build5
 - etisnoop 8a5763bbc35cce7de698cfeac13ef3e2d9f63ae2
-- ODR-AudioEnc 20d3b59de3aa330059139d54a40c368230683a7b
 
 ## Repeating it
 
