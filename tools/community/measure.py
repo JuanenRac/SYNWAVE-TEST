@@ -127,11 +127,22 @@ def inspect(ctx: Context, stream: Path) -> dict:
     return json.loads(done.stdout)
 
 
+def comparable(text: str) -> str:
+    """Two things of etisnoop's output that the comparison of SYNWAVE-TOOLS would read wrongly, put its way.
+
+    For a packet mode component of FIG 0/2 it prints six bits of the SCId under the name of a sub-channel, which the
+    component does not have; and in FIG 0/6 it names the FM identifiers of a list "RDS PI", not "DAB SId".
+    """
+    text = re.sub(r"(MSC Packet[^\n]*\n)[^\n]*SubChannel ID[^\n]*\n", r"\1", text)
+    return re.sub(r"RDS PI([:=])", r"DAB SId\1", text)
+
+
 def agreement(ctx: Context, stream: Path, report: dict) -> tuple[int, int]:
     """(values compared, differences) between what etisnoop and the SYNWAVE inspector read in one file."""
     ours, theirs = stream.with_suffix(".json"), stream.with_suffix(".snoop.txt")
     ours.write_text(json.dumps(report), encoding="utf-8")
-    theirs.write_bytes(run(["etisnoop", "-i", stream], check=False).stdout)
+    printed = run(["etisnoop", "-i", stream], check=False).stdout.decode("utf-8", errors="replace")
+    theirs.write_text(comparable(printed), encoding="utf-8")
     done = run([sys.executable, ctx.repo("SYNWAVE-TOOLS") / "tools" / "inspect_compare.py", ours, theirs], check=False)
     found = re.search(r"values=(\d+) differences=(\d+)", done.stdout.decode(errors="replace"))
     if not found:
@@ -167,8 +178,8 @@ def mux(ctx: Context) -> None:
         values, different = agreement(ctx, stream, reports[name])
         check(f"mux.etisnoop.{'ours' if name == 'synwave-muxd' else 'odr'}", different == 0,
               f"{name}: etisnoop and our inspector differ in {different} of {values} values")
-    check("mux.load", our_load < 1, f"processor seconds per second of multiplex: synwave-muxd {our_load:.3f}, "
-                                    f"ODR-DabMux {their_load:.3f}")
+    loads = [f"{load:.3f}" if load >= 0.001 else "under 0.001" for load in (our_load, their_load)]
+    check("mux.load", our_load < 1, f"processor seconds per second of multiplex: synwave-muxd {loads[0]}, ODR-DabMux {loads[1]}")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
