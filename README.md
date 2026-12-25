@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Python 3.11+ |
 | Target | Developer workstation and CI |
 | License | GPL-3.0-or-later |
-| Tests | 326 (`unittest`) |
+| Tests | 261 (`unittest`) |
 
 ## 📡 What it is
 

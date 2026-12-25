@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
+- CI: a push starts the workflow only on `main`, so a pull request is checked once; the test against the server is run on a development machine.
 - The journeys with the simulated supervisor store a ceiling of the output level before arming, which SYNWAVE-CONTROL and SYNWAVE-SERVER now require.
 - The pretend station numbers the events of a boot from 1, as SYNWAVE-SERVER does, so `sequence=0` asks for all of them.
 
