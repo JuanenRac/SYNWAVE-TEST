@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | Python 3.11+ |
 | 目标环境 | 开发工作站与 CI |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 326 (`unittest`) |
+| 测试 | 261 (`unittest`) |
 
 ## 📡 项目简介
 
