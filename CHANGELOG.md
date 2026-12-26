@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Simulator of a whole unit: 8 FM and 4 DAB outputs at once (`synwave_sim.unit`, `python -m synwave_sim unit`), each with faults of its own and a seed taken from that of the unit, plus causes that reach the whole unit. Frequencies and ensembles in `unit.json`. Simulation only.
+- The simulated equipment can carry a channel number: its FM and DAB snapshots and `fm.*` and `dab.*` readings give it (1 as before).
+- The frame between the compute module and the FPGA (`synwave_sim.frame`), held to the 29 shared cases of SYNWAVE-CORE, and the answer to `ENGINE_ARM_REQUEST` with its causes and result, also from the states of the simulated equipment. Nothing is sent or armed.
+- Resource bench on ARM64: dab2eti gave no frames there, because its source gives its Viterbi decoder the 64-bit word of the processor on x86-64 and Alpha only. The bench now builds that file for the width of the processor, without changing a line of it.
+- Community comparison: SYNWAVE commits brought up to date (`tools/community/pins.json`, `tools/resources/pins.json`), and the states of what SYNWAVE now does (modes II to IV and packet data in the multiplexer, its remote control, JACK, VLC and GStreamer inputs, picture resizing, a player in the browser). Both pages of figures (COMMUNITY.md, RESOURCES.md) measured again with those commits.
 - Resource bench: the software receiver measured is the native one (`synwave-rx` of SYNWAVE-TOOLS).
 - Bench of processor and memory beside the community programs (`tools/resources/`, workflow `Resource bench`, by hand or on a pull request that changes it): multiplexer, modulator, audio encoder, programme data, analyzer, receiver and demodulator, each against the program that does the same work, on x86-64 and ARM64; the page `docs/RESOURCES.md` lists where SYNWAVE takes more, the largest gain first. Simulation only.
 - README (eight languages): the comparison with the community programs, its pinned versions and the memory seen with ten stations.

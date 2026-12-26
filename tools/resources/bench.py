@@ -22,6 +22,7 @@ import json
 import os
 import platform
 import statistics
+import struct
 import subprocess
 import sys
 import traceback
@@ -325,6 +326,29 @@ def receiver(bench: Bench) -> None:
 # ---------------------------------------------------------------------------------------------------------------------
 # Demodulator
 
+def word_size_flags(machine: str, long_bits: int) -> list[str]:
+    """What the Viterbi decoder of dab2eti needs to be compiled with on this processor, or nothing.
+
+    As written it takes `unsigned long` to be 64 bits wide on x86-64 and Alpha only, and 32 elsewhere. On a 64-bit ARM it
+    then stores 64 decisions in a word and reads them back as if it held 32, and no frame comes out. Defining the Alpha
+    macro for that one file gives it the right width; no line of the program is changed.
+    """
+    return ["-D__alpha__"] if long_bits == 64 and machine in ("aarch64", "arm64") else []
+
+
+def rebuild_dab2eti(others: Path) -> str:
+    """dab2eti, built again where its decoder would be wrong. Returns what to say of it in the results."""
+    flags = word_size_flags(platform.machine(), struct.calcsize("l") * 8)
+    if not flags:
+        return ""
+    source = others / "dabtools" / "src"
+    usb = community.run(["pkg-config", "--cflags", "librtlsdr"]).stdout.decode().split()
+    (source / "dab2eti").unlink(missing_ok=True)
+    community.run(["gcc", "-O3", "-W", "-Wall", "-g", *usb, *flags, "-c", "viterbi.c", "-o", "viterbi.o"], cwd=source)
+    community.run(["make", "-s", "dab2eti"], cwd=source)
+    return ". dab2eti: its Viterbi decoder is compiled for the 64-bit words of this processor, which its source gives to x86-64 only"
+
+
 def demodulator(bench: Bench) -> None:
     import numpy as np
     frames = 2500
@@ -359,6 +383,11 @@ def demodulator(bench: Bench) -> None:
                            capture_output=True, timeout=1800, check=False)
     if built.returncode:
         print((built.stdout + built.stderr).decode(errors="replace")[-3000:])
+    try:
+        word_size = rebuild_dab2eti(others)
+    except Exception:  # the case then says that dab2eti gives no frames
+        traceback.print_exc()
+        word_size = ""
     ours = bench.ctx.program("SYNWAVE-RF-ANALYZER", "synwave-iq2eti")
     theirs = {
         "dab2eti": lambda: judged("dab2eti", [others / "dab2eti_file.sh", recording], repeat=1, stdout=True),
@@ -367,7 +396,7 @@ def demodulator(bench: Bench) -> None:
     }
     bench.case("Demodulator", "I/Q recording to ETI, clean signal",
                lambda: judged("synwave-iq2eti", [ours, recording, folder / "synwave-iq2eti.eti"]), theirs,
-               "the other two are made for a tuner: they keep to real time and need seconds to lock")
+               "the other two are made for a tuner: they keep to real time and need seconds to lock" + word_size)
     bench.rows[-1]["note"] += ". Right frames of " + str(frames) + ": " + ", ".join(good.values())
 
 

@@ -39,6 +39,12 @@ class ResourceBenchTest(unittest.TestCase):
         self.assertIn("many of them", memory)
         self.assertNotIn("slow", memory)
 
+    def test_dab2eti_is_told_the_word_size_only_where_its_source_has_it_wrong(self):
+        import bench
+        self.assertEqual(["-D__alpha__"], bench.word_size_flags("aarch64", 64))
+        self.assertEqual([], bench.word_size_flags("x86_64", 64))
+        self.assertEqual([], bench.word_size_flags("armv7l", 32))
+
     def test_the_pins_are_whole_commits(self):
         pins = json.loads((ROOT / "tools" / "resources" / "pins.json").read_text(encoding="utf-8"))
         for name, commit in pins.items():
