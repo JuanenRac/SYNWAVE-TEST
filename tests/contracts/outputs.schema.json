@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Outputs",
+  "description": "The data of GET /api/v1/outputs, written from the schema Outputs of the API of SYNWAVE-CORE.",
+  "type": "object",
+  "required": ["origin", "fm", "dab"],
+  "properties": {
+    "origin": {"const": "SIMULATED"},
+    "fm": {
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["channel", "enabled", "frequency_hz", "on_air", "quality", "name", "deviation_peak_hz"],
+        "properties": {
+          "channel": {"type": "integer", "minimum": 1, "maximum": 8},
+          "enabled": {"type": "boolean"},
+          "frequency_hz": {"type": "integer"},
+          "on_air": {"type": ["boolean", "null"]},
+          "quality": {"type": ["string", "null"]},
+          "name": {"type": ["string", "null"]},
+          "deviation_peak_hz": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "dab": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["channel", "enabled", "block", "frequency_hz", "on_air", "quality", "label", "services", "used_cu", "chain"],
+        "properties": {
+          "channel": {"type": "integer", "minimum": 1, "maximum": 4},
+          "enabled": {"type": "boolean"},
+          "block": {"type": "string"},
+          "frequency_hz": {"type": ["integer", "null"]},
+          "on_air": {"type": ["boolean", "null"]},
+          "quality": {"type": ["string", "null"]},
+          "label": {"type": ["string", "null"]},
+          "services": {"type": ["integer", "null"]},
+          "used_cu": {"type": ["integer", "null"]},
+          "chain": {"type": ["object", "null"]}
+        }
+      }
+    }
+  }
+}

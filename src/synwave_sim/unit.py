@@ -99,6 +99,7 @@ class Unit:
         plan = unit_config or load_unit_config()
         self.seed = int(base["chain"]["seed"] if seed is None else seed)
         self.outputs: dict[str, Equipment] = {}
+        self.off: set[str] = set()  # outputs switched off, as their setting fm.N.enabled or dab.N.enabled would
         for output in OUTPUTS:
             band, number = output.split("-")
             own = {**base, band: {**base[band], **plan[band][int(number) - 1]}}
@@ -111,6 +112,15 @@ class Unit:
         if name not in self.outputs:
             raise Refused("NOT_FOUND", "There is no such output.")
         return self.outputs[name]
+
+    def switch(self, output: str, on: bool) -> None:
+        """Switches one output off or on. Off stops it; on starts nothing, the orders of going on air are still needed."""
+        equipment = self.output(output)
+        if on:
+            self.off.discard(output)
+        else:
+            equipment.stop()
+            self.off.add(output)
 
     def inject(self, fault: str, active: bool = True, output: str | None = None) -> None:
         """A fault of one output, or, without `output`, a cause that reaches the whole unit."""

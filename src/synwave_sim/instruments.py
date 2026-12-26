@@ -311,10 +311,10 @@ class Instruments:
             add("fans.running_hours", float(raw["fan_hours"][index]), "h", str(index))
 
         clock = raw["clock"]
-        add("frequency.carrier", float(clock["carrier_hz"]), "Hz", "1")
+        add("frequency.carrier", float(clock["carrier_hz"]), "Hz", str(self.equipment.channel))
         add("frequency.carrier_error", round(clock["carrier_hz"] * clock["error_ppb"] * 1e-9, 3) if raw["radiating"] else None,
-            "Hz", "1")
-        add("frequency.output_level", None if drive_db is None else round(-3.0 + drive_db, 2), "dBm", "1")
+            "Hz", str(self.equipment.channel))
+        add("frequency.output_level", None if drive_db is None else round(-3.0 + drive_db, 2), "dBm", str(self.equipment.channel))
         add("frequency.level_ceiling", None, "dBm")  # the simulator stores no ceiling
         add("frequency.reference_source", 0.0 if clock["source"] == "NONE" else 1.0, "enum")
         add("frequency.reference_locked", float(clock["locked"]), "bool")

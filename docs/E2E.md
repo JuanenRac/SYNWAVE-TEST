@@ -7,8 +7,9 @@ What is checked with the programs running together, what is not, and where. Ever
 | Tests | Programs | When they run |
 |---|---|---|
 | `tests/test_station_e2e.py` | SYNWAVE-SERVER and the Python client of SYNWAVE-SDK | workflow `station.yml`, current `main` of each |
-| `tests/test_server_journey.py`, `tests/test_server_acceptance.py` | SYNWAVE-SERVER (the alarm journey also against the equipment simulator) | workflow `ci.yml` |
-| `tests/test_server_equipment.py` | SYNWAVE-SERVER and the equipment simulator, side by side | workflow `ci.yml` |
+| `tests/test_server_journey.py`, `tests/test_server_acceptance.py` | SYNWAVE-SERVER (the alarm journey also against the equipment simulator) | workflow `station.yml`, current `main` of the server |
+| `tests/test_server_equipment.py` | SYNWAVE-SERVER and the equipment simulator, side by side | workflow `station.yml`, current `main` of the server |
+| `tools/unit_contract.py --server` | SYNWAVE-SERVER and the simulated unit of 8 FM and 4 DAB: the five reading routes | workflow `station.yml`, current `main` of the server |
 | `npm run test:server` and `tools/e2e` of SYNWAVE-STUDIO | Studio (client, and the built pages in Chromium) and SYNWAVE-SERVER | workflow `station.yml`, current `main` of each |
 
 ## Flows

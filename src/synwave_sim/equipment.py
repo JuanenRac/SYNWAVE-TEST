@@ -26,6 +26,7 @@ from synwave_sim.instruments import CATALOG_VERSION, Instruments
 
 SOURCE_ID = "simulator"
 EVENTS_KEPT = 1000
+ALARMS_KEPT = 1000  # closed alarms beyond this are forgotten, oldest first; an active one never is
 STAGES = ("psu", "exciter", "pa")
 
 # Faults that carry the same name, and mean the same, as those of the simulator of SYNWAVE-SERVER.
@@ -479,6 +480,10 @@ class Equipment:
         alarm = {"alarm_id": self._uuid(), "code": code, "severity": severity, "source": SOURCE_ID, "started_at": now,
                  "updated_at": now, "active": True, "latched": latched}
         self.alarms[alarm["alarm_id"]] = alarm
+        if len(self.alarms) > ALARMS_KEPT:
+            closed = [key for key, kept in self.alarms.items() if not kept["active"]]
+            for key in closed[:len(self.alarms) - ALARMS_KEPT]:
+                del self.alarms[key]
         if severity == "CRITICAL":
             self._silence()
             self._power_off()
