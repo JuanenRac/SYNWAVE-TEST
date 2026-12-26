@@ -138,46 +138,58 @@ def give(equipment: Equipment, order: str, arguments: tuple[Any, ...]) -> tuple[
     return cleared, None
 
 
-def run(name: str, seed: int = 1, scenario: Scenario | None = None, config: dict | None = None) -> Run:
-    """Run a scenario and check the safety rules after every step."""
-    scenario = scenario or SCENARIOS[name]
-    equipment = Equipment(config, seed=seed, dab=scenario.dab)
-    result = Run(equipment, [], [], [])
-    allowed = False  # an accepted on_air order that nothing has taken back since
-    latched: set[str] = set()
-    for step in range(1, scenario.steps + 1):
-        cleared: set[str] = set()
-        for at, order, arguments in scenario.orders:
-            if at != step:
-                continue
-            closed, refused = give(equipment, order, arguments)
-            cleared.update(closed)
-            if refused is not None:
-                result.refused.append((step, order, refused))
-            elif order != "clear_all":
-                allowed = allowed or order == "on_air"
-                allowed = allowed and order not in ("stop", "inhibit")
-        equipment.tick()
+class Watch:
+    """The safety rules of one equipment. `order` is told what became of each order; `check` looks after every step."""
+
+    def __init__(self) -> None:
+        self.allowed = False  # an accepted on_air order that nothing has taken back since
+        self.latched: set[str] = set()
+        self.cleared: set[str] = set()
+
+    def order(self, order: str, closed: list[str], refused: str | None) -> None:
+        self.cleared.update(closed)
+        if refused is None and order != "clear_all":
+            self.allowed = (self.allowed or order == "on_air") and order not in ("stop", "inhibit")
+
+    def check(self, equipment: Equipment) -> list[str]:
         broken = []
         if equipment.radiating():
-            if not allowed:
+            if not self.allowed:
                 broken.append("RF without an on air order")
             if equipment.latched():
                 broken.append("RF with a latched fault")
             if equipment.faults & {"interlock_open"}:
                 broken.append("RF with the interlock open")
         else:
-            allowed = allowed and equipment.state == "TX_ACTIVE"
+            self.allowed = self.allowed and equipment.state == "TX_ACTIVE"
         if any(equipment.stages.values()) and equipment.state not in ("PREPARING", "READY_MUTED", "TX_ACTIVE", "STOPPING"):
             broken.append(f"power stages on in {equipment.state}")
         stages = list(equipment.stages.values())
         if stages != sorted(stages, reverse=True):
             broken.append("power stages out of order")
         now = {a["alarm_id"] for a in equipment.alarms.values() if a["active"] and a["latched"]}
-        if latched - now - cleared:
+        if self.latched - now - self.cleared:
             broken.append("a latched alarm closed by itself")
-        latched = now
-        result.violations += [f"{name} seed {seed} step {step}: {text}" for text in broken]
+        self.latched, self.cleared = now, set()
+        return broken
+
+
+def run(name: str, seed: int = 1, scenario: Scenario | None = None, config: dict | None = None) -> Run:
+    """Run a scenario and check the safety rules after every step."""
+    scenario = scenario or SCENARIOS[name]
+    equipment = Equipment(config, seed=seed, dab=scenario.dab)
+    result = Run(equipment, [], [], [])
+    watch = Watch()
+    for step in range(1, scenario.steps + 1):
+        for at, order, arguments in scenario.orders:
+            if at != step:
+                continue
+            closed, refused = give(equipment, order, arguments)
+            watch.order(order, closed, refused)
+            if refused is not None:
+                result.refused.append((step, order, refused))
+        equipment.tick()
+        result.violations += [f"{name} seed {seed} step {step}: {text}" for text in watch.check(equipment)]
         result.trace.append({"step": step, "state": equipment.state, "radiating": equipment.radiating(),
                              "drive_percent": equipment.drive_percent})
     return result

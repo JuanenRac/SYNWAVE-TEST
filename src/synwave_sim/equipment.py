@@ -132,7 +132,8 @@ class Equipment:
     """`wall` gives the date and time of the timestamps; by default an invented start that advances with the steps."""
 
     def __init__(self, config: Config | None = None, *, seed: int | None = None, dab: bool = True,
-                 wall: Callable[[], datetime] | None = None) -> None:
+                 wall: Callable[[], datetime] | None = None, channel: int = 1) -> None:
+        self.channel = channel  # the number its FM or DAB readings carry when it is one output of a unit
         self.config = config or load_equipment_config()
         chain = self.config["chain"]
         self.seed = int(chain["seed"] if seed is None else seed)

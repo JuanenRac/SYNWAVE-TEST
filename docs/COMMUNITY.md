@@ -15,15 +15,15 @@ Community: ODR-DabMux. SYNWAVE: SYNWAVE-MUX.
 | Output read the same by an independent analyzer (etisnoop) | yes | yes | synwave-muxd: etisnoop and our inspector differ in 0 of 4250 values |
 | Processor load | yes | yes | processor seconds per second of multiplex: synwave-muxd under 0.001, ODR-DabMux 0.002 |
 | Transmission mode I | yes | yes | not measured here |
-| Transmission modes II, III and IV | yes | no | not measured here |
+| Transmission modes II, III and IV | yes | yes | not measured here |
 | Labels, programme type, language, date and time, announcements | yes | yes | not measured here |
 | Service linking, frequency information, other ensembles, FIG 2 labels | yes | yes | not measured here |
 | Packet mode: signalling | yes | yes | not measured here |
-| Packet mode: making the packets | yes | no | not measured here |
+| Packet mode: making the packets | yes | yes | not measured here |
 | ETI and EDI outputs, EDI with PFT and FEC, time stamps | yes | yes | not measured here |
 | Inputs from EDI, ZeroMQ and files | yes | yes | not measured here |
 | Changing the services without restarting the multiplex | partial | partial | not measured here |
-| Remote control while running | yes | partial | not measured here |
+| Remote control while running | yes | yes | not measured here |
 
 ## Modulator
 
@@ -49,7 +49,7 @@ Community: ODR-AudioEnc, twolame. SYNWAVE: SYNWAVE-ENCODER.
 |---|---|---|---|
 | DAB+ (AAC LC, HE-AAC, HE-AAC v2) and DAB (MPEG Layer II) coding | yes | yes | not measured here |
 | ALSA, network and AES67 inputs with clock drift compensation | yes | yes | not measured here |
-| JACK, VLC and GStreamer inputs | yes | no | not measured here |
+| JACK, VLC and GStreamer inputs | yes | yes | not measured here |
 | EDI output | yes | yes | not measured here |
 | Listening tests and tries with radio receivers | yes | no | not measured here |
 
@@ -62,7 +62,7 @@ Community: ODR-PadEnc. SYNWAVE: SYNWAVE-ENCODER.
 | Services of the encoder chain read by an independent receiver (welle.io) | yes | yes | welle.io reads the service labels: Simulated LC, Simulated MP2, Simulated SBR, Simulated PS |
 | Dynamic label read by an independent receiver (welle.io) | yes | yes | welle.io reads the dynamic label of the SYNWAVE encoder |
 | DL Plus and MOT slideshow | yes | yes | not measured here |
-| Resizing and recompressing pictures | yes | no | not measured here |
+| Resizing and recompressing pictures | yes | yes | not measured here |
 | Electronic programme guide (SPI) | partial | no | not measured here |
 
 ## Stream analyzer
@@ -84,7 +84,7 @@ Community: dablin, welle.io. SYNWAVE: SYNWAVE-TOOLS.
 |---|---|---|---|
 | DAB and DAB+ sound from ETI and EDI | yes | yes | 4 of 4 services (AAC LC, Layer II, HE-AAC, HE-AAC v2) give the sound of dablin |
 | Dynamic label and slideshow | yes | yes | not measured here |
-| Graphical player | yes | no | not measured here |
+| Graphical player | yes | yes | not measured here |
 | Live reception from a software defined radio | yes | partial | not measured here |
 
 ## Demodulator

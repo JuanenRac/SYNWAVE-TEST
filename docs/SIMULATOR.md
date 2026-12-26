@@ -62,6 +62,30 @@ python -m synwave_sim equipment open_load 3        # events and the final state,
 python -m synwave_sim equipment sweep 20           # all of them and made-up ones, against the safety rules
 ```
 
+## A whole unit: 8 FM and 4 DAB
+
+`synwave_sim.unit` runs the twelve outputs a unit has at once, `fm-1` to `fm-8` and `dab-1` to `dab-4` (the counts are those of the outputs catalog of SYNWAVE-CORE, copied in `tests/contracts/outputs.json`). Every output is a simulated equipment of its own, with its own amplifier, supply, fans, reference, alarms and events, and with a seed taken from the seed of the unit and its name. So a fault of one output changes nothing in the others, and the same seed gives the same run. This is a model for tests: it says nothing about what the outputs of a real unit share. Frequencies and ensembles are in `src/synwave_sim/unit.json` and are invented; the file is read strictly.
+
+```bash
+python -m synwave_sim unit                              # the scenarios
+python -m synwave_sim unit one_fault_each 5             # the twelve outputs at the end, seed 5
+python -m synwave_sim unit feed seeded 7 --steps 60     # one JSON line per step with the twelve outputs
+python -m synwave_sim unit sweep 4                      # every scenario against the safety rules
+```
+
+| Scenario | What happens |
+|---|---|
+| `nominal` | the twelve outputs go on air and stay |
+| `one_fault_each` | each output has a different fault of its own |
+| `seeded` | each output draws its fault and times from its own seed |
+| `reference_lost`, `interlock`, `input_sag` | one cause reaches the whole unit |
+
+In a program, `Unit.inject(fault, output="dab-2")` gives a fault to one output; without `output` only the causes of the whole unit are taken (`reference_lost`, `interlock_open`, `input_sag`, `link_lost`, `local_only`). The faults of FM and RDS are refused on a DAB output, and those of the multiplex and its outputs on an FM one. `Unit.readings(output)` gives the FM or DAB snapshot of the output, with its channel number, and the quantities of its amplifier, carrier and band. The unit is not served over the HTTP routes or MQTT topics.
+
+## The frame to the FPGA
+
+`synwave_sim.frame` writes and reads the frame of SYNWAVE-CORE, apart from the code of CORE, and both are held to the 29 shared cases of `tests/contracts/frame-cases.json`: 16 to accept and 13 to refuse, each with its result. It also answers `ENGINE_ARM_REQUEST` as the message engine of SYNWAVE-FPGA does: the reply names as causes the bits of `INHIBIT_REASON` without bit 0 ("not armed", always set before arming), and its result code is the first of `FAULT_LATCHED`, `INTERLOCK_ACTIVE`, `CLOCK_UNLOCKED` and `EXTERNAL_REF_REQUIRED` among them, else `NOT_READY`. `inhibit_reason` turns the unmet transmit conditions of the simulated equipment into those bits. It only makes bytes: nothing is sent or armed, and sessions, sequences and repeated transactions are not imitated. Simulation only.
+
 ## Behind the contracts of the server
 
 ```bash

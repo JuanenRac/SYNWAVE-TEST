@@ -326,19 +326,19 @@ class Instruments:
         add("system.cpu_load", 32.0 if raw["services"] else 12.0, "%")
         add("system.storage_free", 72.0, "%")
 
-        fm = raw["fm"]
-        add("fm.deviation_peak", whole(fm.get("peak_hz")), "Hz", "1")
-        add("fm.pilot_deviation", whole(fm.get("pilot_hz")), "Hz", "1")
-        add("fm.rds_deviation", whole(fm.get("rds_hz")), "Hz", "1")
-        add("fm.mpx_power", fm.get("mpx_power_dbr"), "dBr", "1")
-        add("fm.audio_level_left", fm["left_dbfs"], "dBFS", "1")
-        add("fm.audio_level_right", fm["right_dbfs"], "dBFS", "1")
+        fm, channel = raw["fm"], str(self.equipment.channel)
+        add("fm.deviation_peak", whole(fm.get("peak_hz")), "Hz", channel)
+        add("fm.pilot_deviation", whole(fm.get("pilot_hz")), "Hz", channel)
+        add("fm.rds_deviation", whole(fm.get("rds_hz")), "Hz", channel)
+        add("fm.mpx_power", fm.get("mpx_power_dbr"), "dBr", channel)
+        add("fm.audio_level_left", fm["left_dbfs"], "dBFS", channel)
+        add("fm.audio_level_right", fm["right_dbfs"], "dBFS", channel)
 
         dab = raw["dab"]
-        add("dab.capacity_used", None if dab is None else float(dab["used_cu"]), "CU", "1")
-        add("dab.lost_frames", None if dab is None else 0.0, "count", "1")
-        add("dab.edi_lost_packets", None if dab is None else float(dab["edi_lost"]), "count", "1")
-        add("dab.mer", round(36.0 + self._noise("mer", 0.5), 2) if dab and raw["radiating"] else None, "dB", "1")
+        add("dab.capacity_used", None if dab is None else float(dab["used_cu"]), "CU", channel)
+        add("dab.lost_frames", None if dab is None else 0.0, "count", channel)
+        add("dab.edi_lost_packets", None if dab is None else float(dab["edi_lost"]), "count", channel)
+        add("dab.mer", round(36.0 + self._noise("mer", 0.5), 2) if dab and raw["radiating"] else None, "dB", channel)
         return found
 
     def telemetry(self, raw: dict[str, Any], *, timestamp: str, sequence: int, age_ms: int, stale: bool,
@@ -366,7 +366,7 @@ class Instruments:
             spectrum = {"start_hz": 0, "step_hz": SPECTRUM_STEP_HZ, "level_db": self.spectrum(*fm["spectrum_of"])}
         return {
             "schema_version": SNAPSHOT_VERSION, "origin": ORIGIN, "source_id": source_id, "timestamp": timestamp,
-            "sequence": sequence, "quality": "STALE" if stale else "VALID" if on else "UNAVAILABLE", "channel": 1,
+            "sequence": sequence, "quality": "STALE" if stale else "VALID" if on else "UNAVAILABLE", "channel": self.equipment.channel,
             "frequency_hz": round(config["frequency_mhz"] * 1e6), "on_air": raw["radiating"] and not raw["services"],
             "input": {"source": fm["source"], "level_left_dbfs": fm["left_dbfs"], "level_right_dbfs": fm["right_dbfs"],
                       "peak_left_dbfs": round(min(0.0, fm["left_dbfs"] + 6.0), 2),
@@ -391,7 +391,7 @@ class Instruments:
         offset = dab["tist_offset_ms"]
         return {
             "schema_version": SNAPSHOT_VERSION, "origin": ORIGIN, "source_id": source_id, "timestamp": timestamp,
-            "sequence": sequence, "quality": "STALE" if stale else "VALID", "channel": 1, "block": config["block"],
+            "sequence": sequence, "quality": "STALE" if stale else "VALID", "channel": self.equipment.channel, "block": config["block"],
             "frequency_hz": round(config["frequency_mhz"] * 1e6), "on_air": raw["radiating"],
             "ensemble": {"eid": config["ensemble_id"], "ecc": "E2", "label": config["ensemble_label"], "short_label": "SIM",
                          "mode": 1},

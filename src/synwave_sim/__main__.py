@@ -13,6 +13,10 @@ and prints the broken safety rules; exit 1 when there is one.
 
 python -m synwave_sim equipment [scenario|sweep] [seed|seeds]: the same for the whole simulated equipment.
 
+python -m synwave_sim unit [scenario|sweep|feed] ...: a whole unit of 8 FM and 4 DAB outputs, each with a simulated
+equipment of its own; `unit` alone lists its scenarios, `unit <scenario> [seed]` prints the state of the twelve outputs,
+`unit sweep [seeds]` checks the safety rules and `unit feed [scenario] [seed] [--steps n]` prints one JSON line per step.
+
 python -m synwave_sim serve <security file> [port] [mqtt host:port] [--scenario name] [--seed n]: the simulated equipment
 behind the HTTP and MQTT contracts of the server, on this computer, until interrupted.
 
@@ -24,7 +28,7 @@ import json
 import sys
 import time
 
-from synwave_sim import bench, equipment_scenarios, facade
+from synwave_sim import bench, equipment_scenarios, facade, unit
 from synwave_sim.amplifier import simulate
 from synwave_sim.equipment import Equipment
 
@@ -119,7 +123,46 @@ def _serve(argv: list[str]) -> int:
     return 0
 
 
+def _unit(argv: list[str]) -> int:
+    if not argv:
+        for name, description in unit.SCENARIOS.items():
+            print(json.dumps({"scenario": name, "steps": unit.STEPS, "description": description}))
+        return 0
+    usage = "usage: unit [scenario [seed] | sweep [seeds from 1 to 1000] | feed [scenario] [seed] [--steps n]]"
+    argv, steps_text = _option(argv, "--steps")
+    feed = argv[0] == "feed"
+    argv = (argv[1:] or ["nominal"]) if feed else argv
+    sweep = not feed and argv[0] == "sweep"
+    number = _number(argv[1], 1000 if sweep else 10**9) if len(argv) == 2 else 0
+    steps = unit.STEPS if steps_text is None else _number(steps_text, 1_000_000)
+    if len(argv) > 2 or number is None or steps is None or (steps_text is not None and not feed) \
+            or (not sweep and argv[0] not in unit.SCENARIOS):
+        print(usage, file=sys.stderr)
+        return 2
+    if sweep:
+        violations = unit.sweep(number or 5)
+        print(json.dumps({"seeds": number or 5, "violations": len(violations), "simulated": True}))
+    else:
+        def line(step: int, station: unit.Unit, events: list) -> None:
+            print(json.dumps({"simulated": True, "scenario": argv[0], "seed": station.seed, "step": step,
+                              "outputs": station.summary(), "events": events}), flush=True)
+
+        result = unit.run(argv[0], number or None, steps=steps, after_step=line if feed else None)
+        violations = result.violations
+        if not feed:
+            for entry in result.unit.summary():
+                print(json.dumps({"simulated": True, "seed": result.unit.seed, **entry}))
+    for text in violations:
+        print(text, file=sys.stderr)
+    return 1 if violations else 0
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "unit":
+        try:
+            return _unit(argv[1:])
+        except (KeyboardInterrupt, BrokenPipeError):
+            return 0
     if argv and argv[0] == "equipment":
         return _equipment(argv[1:])
     if argv and argv[0] == "feed":

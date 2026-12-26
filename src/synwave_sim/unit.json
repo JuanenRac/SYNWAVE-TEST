@@ -1,0 +1,12 @@
+{
+  "fm": [
+    {"frequency_mhz": 88.1}, {"frequency_mhz": 90.3}, {"frequency_mhz": 92.5}, {"frequency_mhz": 94.7},
+    {"frequency_mhz": 96.9}, {"frequency_mhz": 99.1}, {"frequency_mhz": 101.3}, {"frequency_mhz": 103.5}
+  ],
+  "dab": [
+    {"block": "12A", "frequency_mhz": 223.936, "ensemble_id": "CF01", "ensemble_label": "SIM ENSEMBLE 1"},
+    {"block": "12B", "frequency_mhz": 225.648, "ensemble_id": "CF02", "ensemble_label": "SIM ENSEMBLE 2"},
+    {"block": "12C", "frequency_mhz": 227.36, "ensemble_id": "CF03", "ensemble_label": "SIM ENSEMBLE 3"},
+    {"block": "12D", "frequency_mhz": 229.072, "ensemble_id": "CF04", "ensemble_label": "SIM ENSEMBLE 4"}
+  ]
+}
