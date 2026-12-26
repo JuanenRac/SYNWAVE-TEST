@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.6] - Simulator of a whole station and measured comparison
+
 - Simulator of a whole unit: 8 FM and 4 DAB outputs at once (`synwave_sim.unit`, `python -m synwave_sim unit`), each with faults of its own and a seed taken from that of the unit, plus causes that reach the whole unit. Frequencies and ensembles in `unit.json`. Simulation only.
 - The simulated equipment can carry a channel number: its FM and DAB snapshots and `fm.*` and `dab.*` readings give it (1 as before).
 - The frame between the compute module and the FPGA (`synwave_sim.frame`), held to the 29 shared cases of SYNWAVE-CORE, and the answer to `ENGINE_ARM_REQUEST` with its causes and result, also from the states of the simulated equipment. Nothing is sent or armed.
