@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Simulated unit seen through the routes of SYNWAVE-SERVER (`synwave_sim.unit_views`): the data of `GET /api/v1/outputs`, `/alarms`, `/telemetry`, `/telemetry/fm` and `/dab` for the 8 FM and 4 DAB outputs, and outputs that can be switched off. Simulation only.
+- Long accelerated run of the unit (`python -m synwave_sim unit soak`): each output draws its own fault episodes from the seed, is put back on air once they are gone, and is checked against the safety rules after every step.
+- Contract test of the unit with a report (`tools/unit_contract.py`): schemas, independence of the outputs, outputs switched off, the long run and, with a built server, the same outputs written to it and its real routes compared. The workflow `station.yml` runs it against the current `main` of SYNWAVE-SERVER and keeps the report.
+- Fixed: the `frequency.*` readings of a simulated equipment that is one output of a unit named channel 1 for every output.
+- CI: `station.yml` also runs the tests of the server (`test_server_*.py`), which `ci.yml` skipped for lack of a server; the administrator is expected to have the permission `programme`, as the current server gives it.
+- Community comparison: SYNWAVE commits brought up to date (`tools/community/pins.json`).
+- The simulated equipment forgets the oldest closed alarms beyond a limit, so that a long run does not grow without end.
+
 ## [0.0.6] - Simulator of a whole station and measured comparison
 
 - Simulator of a whole unit: 8 FM and 4 DAB outputs at once (`synwave_sim.unit`, `python -m synwave_sim unit`), each with faults of its own and a seed taken from that of the unit, plus causes that reach the whole unit. Frequencies and ensembles in `unit.json`. Simulation only.

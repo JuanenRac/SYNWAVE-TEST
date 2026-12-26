@@ -82,6 +82,31 @@ python -m synwave_sim unit sweep 4                      # every scenario against
 
 In a program, `Unit.inject(fault, output="dab-2")` gives a fault to one output; without `output` only the causes of the whole unit are taken (`reference_lost`, `interlock_open`, `input_sag`, `link_lost`, `local_only`). The faults of FM and RDS are refused on a DAB output, and those of the multiplex and its outputs on an FM one. `Unit.readings(output)` gives the FM or DAB snapshot of the output, with its channel number, and the quantities of its amplifier, carrier and band. The unit is not served over the HTTP routes or MQTT topics.
 
+### The unit as the server shows it
+
+`synwave_sim.unit_views` gives the data of five routes of SYNWAVE-SERVER (without the envelope) for a `Unit`: `outputs`, `alarms`, `telemetry`, `telemetry_fm` and `telemetry_dab`. `Unit.switch("fm-2", False)` switches an output off, as its setting `fm.2.enabled` would; switching it on again starts nothing. Two things differ from the server, because each output here has an amplifier, a supply and a reference of its own: the telemetry lists only the quantities of a channel (`fm.*`, `dab.*` and `frequency.*` with an instance), and an alarm names its output in `instance_id`.
+
+### A long run
+
+```bash
+python -m synwave_sim unit soak 7                  # one simulated hour, seed 7, one JSON line per output
+python -m synwave_sim unit soak 7 --steps 864000   # one simulated day (long to compute)
+```
+
+Every output draws its own series of fault episodes from the seed and its name, a simulated person clears the latched alarms and gives `start` and `on_air` again once the causes are gone, and the safety rules are checked after every step. The last minute has no new fault: an output that is not back on air by then counts as a failure. The same seed and length give the same result, and `trace` is a digest of what each output did. A step is 100 ms of simulated time; nothing waits for it.
+
+### Contract test and report
+
+```bash
+python tools/unit_contract.py --report report.md                        # schemas, scenarios and one simulated hour
+# with a built server (npm ci && npm run build in SYNWAVE-SERVER):
+python tools/unit_contract.py --server ../SYNWAVE-SERVER --seed 7 --minutes 10 --report report.md
+```
+
+It holds the views of every scenario and of the long run to the schemas of the contracts, checks that a fault of one output changes no other and that an output switched off says nothing of its signal and, with `--server`, writes the twelve outputs to that server and compares its real routes with the simulator. The exit code is 1 when something does not hold. The report says for each output what was injected, which alarms were raised, how long it was on air, its longest outage and what failed. Allow a few minutes for one simulated hour. The workflow `station.yml` runs it against the current `main` of SYNWAVE-SERVER and keeps the report as an artifact.
+
+The server has one pretend equipment, so it cannot be given a fault of one output: the faults per output are checked against the schemas only. Nothing of this has been tried on hardware.
+
 ## The frame to the FPGA
 
 `synwave_sim.frame` writes and reads the frame of SYNWAVE-CORE, apart from the code of CORE, and both are held to the 29 shared cases of `tests/contracts/frame-cases.json`: 16 to accept and 13 to refuse, each with its result. It also answers `ENGINE_ARM_REQUEST` as the message engine of SYNWAVE-FPGA does: the reply names as causes the bits of `INHIBIT_REASON` without bit 0 ("not armed", always set before arming), and its result code is the first of `FAULT_LATCHED`, `INTERLOCK_ACTIVE`, `CLOCK_UNLOCKED` and `EXTERNAL_REF_REQUIRED` among them, else `NOT_READY`. `inhibit_reason` turns the unmet transmit conditions of the simulated equipment into those bits. It only makes bytes: nothing is sent or armed, and sessions, sequences and repeated transactions are not imitated. Simulation only.

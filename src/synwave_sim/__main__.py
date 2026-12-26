@@ -15,7 +15,8 @@ python -m synwave_sim equipment [scenario|sweep] [seed|seeds]: the same for the 
 
 python -m synwave_sim unit [scenario|sweep|feed] ...: a whole unit of 8 FM and 4 DAB outputs, each with a simulated
 equipment of its own; `unit` alone lists its scenarios, `unit <scenario> [seed]` prints the state of the twelve outputs,
-`unit sweep [seeds]` checks the safety rules and `unit feed [scenario] [seed] [--steps n]` prints one JSON line per step.
+`unit sweep [seeds]` checks the safety rules, `unit feed [scenario] [seed] [--steps n]` prints one JSON line per step and
+`unit soak [seed] [--steps n]` is a long accelerated run with repeated faults, one JSON line per output.
 
 python -m synwave_sim serve <security file> [port] [mqtt host:port] [--scenario name] [--seed n]: the simulated equipment
 behind the HTTP and MQTT contracts of the server, on this computer, until interrupted.
@@ -28,7 +29,7 @@ import json
 import sys
 import time
 
-from synwave_sim import bench, equipment_scenarios, facade, unit
+from synwave_sim import bench, equipment_scenarios, facade, unit, unit_soak
 from synwave_sim.amplifier import simulate
 from synwave_sim.equipment import Equipment
 
@@ -128,8 +129,24 @@ def _unit(argv: list[str]) -> int:
         for name, description in unit.SCENARIOS.items():
             print(json.dumps({"scenario": name, "steps": unit.STEPS, "description": description}))
         return 0
-    usage = "usage: unit [scenario [seed] | sweep [seeds from 1 to 1000] | feed [scenario] [seed] [--steps n]]"
+    usage = "usage: unit [scenario [seed] | sweep [seeds from 1 to 1000] | feed [scenario] [seed] [--steps n] | soak [seed] [--steps n]]"
     argv, steps_text = _option(argv, "--steps")
+    if argv[0] == "soak":
+        seed = _number(argv[1], 10**9) if len(argv) == 2 else 1
+        steps = 36_000 if steps_text is None else _number(steps_text, 1_000_000)
+        if len(argv) > 2 or seed is None or steps is None or steps < 2 * unit_soak.QUIET:
+            print(usage, file=sys.stderr)
+            return 2
+        long_run = unit_soak.soak(seed, steps)
+        for name, record in long_run.records.items():
+            print(json.dumps({"simulated": True, "seed": long_run.seed, "steps": steps, "output": name,
+                              "episodes": len(record.episodes), "alarms": dict(sorted(record.alarms.items())),
+                              "on_air_steps": record.on_air_steps, "longest_outage_steps": record.longest_outage,
+                              "returns": record.returns, "state": record.state, "radiating": record.radiating,
+                              "trace": record.digest}))
+        for text in long_run.violations:
+            print(text, file=sys.stderr)
+        return 1 if long_run.violations else 0
     feed = argv[0] == "feed"
     argv = (argv[1:] or ["nominal"]) if feed else argv
     sweep = not feed and argv[0] == "sweep"

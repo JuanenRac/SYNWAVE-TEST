@@ -115,3 +115,55 @@ jobs:
         env:
           SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
         run: npx playwright test
+
+  unit:
+    name: Simulated unit against the server routes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out SYNWAVE-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SERVER
+          ref: main
+          path: synwave-server
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the server
+        working-directory: synwave-server
+        run: |
+          npm ci
+          npm run build
+      - name: Tests of the server, alone and beside the simulators
+        shell: bash
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p "test_server_*.py" -v 2>&1 | tee server.log
+          # A test that skips itself here has checked nothing.
+          ! grep -q "skipped" server.log
+      - name: Contract of the unit and one simulated hour
+        run: python tools/unit_contract.py --server synwave-server --seed 1 --minutes 60 --report build/unit-report.md
+      - name: Show the report
+        if: always()
+        run: |
+          test ! -f build/unit-report.md || cat build/unit-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unit-contract-report
+          path: build/unit-report.md
+          retention-days: 3
