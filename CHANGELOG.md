@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Resource bench: the software receiver measured is the native one (`synwave-rx` of SYNWAVE-TOOLS).
 - Bench of processor and memory beside the community programs (`tools/resources/`, workflow `Resource bench`, by hand or on a pull request that changes it): multiplexer, modulator, audio encoder, programme data, analyzer, receiver and demodulator, each against the program that does the same work, on x86-64 and ARM64; the page `docs/RESOURCES.md` lists where SYNWAVE takes more, the largest gain first. Simulation only.
 - README (eight languages): the comparison with the community programs, its pinned versions and the memory seen with ten stations.
 - CI: the workflow `Community comparison` runs on pull requests only (no run by hand, which ran in the context of the default branch).

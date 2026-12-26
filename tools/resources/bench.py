@@ -294,6 +294,15 @@ def analyzer(bench: Bench) -> None:
                "the two print different reports, both thrown away")
 
 
+def native_receiver(bench: Bench) -> str:
+    """synwave-rx of SYNWAVE-TOOLS, the receiver that is meant to run unattended; it has its own CMake project."""
+    build = bench.ctx.build / "SYNWAVE-TOOLS"
+    community.run(["cmake", "-S", bench.ctx.repo("SYNWAVE-TOOLS") / "src" / "native", "-B", build,
+                   "-DCMAKE_BUILD_TYPE=Release"])
+    community.run(["cmake", "--build", build, "--parallel", "4"], timeout=1200)
+    return str(build / "synwave-rx")
+
+
 def receiver(bench: Bench) -> None:
     folder = bench.ctx.folder("receiver")
     tools = bench.ctx.repo("SYNWAVE-TOOLS")
@@ -303,12 +312,12 @@ def receiver(bench: Bench) -> None:
     seconds = receiver_check.FRAMES * 0.024
     receiver_check.build(folder, bench.ctx.program("SYNWAVE-ENCODER", "synwave-encoderd"),
                          bench.ctx.program("SYNWAVE-MUX", "synwave-muxd"), "/usr/local/bin/odr-audioenc")
-    env = bench.python("SYNWAVE-TOOLS")
+    program = native_receiver(bench)
     for sid, (_, name, _) in receiver_check.SLOTS.items():
-        ours = [sys.executable, "-m", "synwave_tools.receiver", folder / "out.eti", "--service", sid, "--pcm", "/dev/null"]
+        ours = [program, folder / "out.eti", "--service", sid, "--pcm", "/dev/null"]
         theirs = ["dablin", "-f", "eti", "-s", f"0x{sid}", "-p", folder / "out.eti"]
         bench.case("Software receiver", f"Sound of one {name} service from ETI",
-                   lambda: bench.side("synwave receiver (Python)", ours, seconds, codes=(0, 1), env=env),
+                   lambda: bench.side("synwave-rx", ours, seconds, codes=(0, 1)),
                    {"dablin": lambda: bench.side("dablin", theirs, seconds, repeat=1, timeout=300)},
                    "dablin keeps to real time, the receiver goes as fast as it can")
 
