@@ -72,7 +72,7 @@ Community: etisnoop. SYNWAVE: SYNWAVE-TOOLS.
 | Function | Community | SYNWAVE | Measured |
 |---|---|---|---|
 | Reading the FIC: same values | yes | yes | 0 differences with etisnoop in 8915 values |
-| Speed | yes | yes | processor time for 12 s of ETI: inspector (Python) 0.05 s, etisnoop (C++) 0.03 s |
+| Speed | yes | yes | processor time for 12 s of ETI: inspector (Python) 0.06 s, etisnoop (C++) 0.05 s |
 | Reading EDI | no | yes | not measured here |
 | Checks of the FIC against the frames, JSON report | partial | yes | not measured here |
 
@@ -108,11 +108,11 @@ The same four services from the same files, 500 frames of 24 ms. Read by the SYN
 | 0/0 | 125 | 4 | 125 | 4 |
 | 0/1 | 1503 | 1 | 125 | 4 |
 | 0/2 | 1002 | 1 | 125 | 4 |
-| 0/8 | 251 | 3 | - | - |
+| 0/8 | 250 | 3 | - | - |
 | 0/9 | 251 | 2 | 125 | 4 |
-| 0/10 | 127 | 4 | - | - |
+| 0/10 | 126 | 4 | - | - |
 | 1/0 | 25 | 20 | 125 | 4 |
-| 1/1 | 99 | 8 | 500 | 3 |
+| 1/1 | 100 | 8 | 500 | 3 |
 
 ### Modulators on the same ETI
 
@@ -120,10 +120,10 @@ Mode I at 2.048 MS/s, I/Q turned to 8 bits without noise. The band beside the bl
 
 | modulator | PAPR 99.99 % dB | 900-1000 kHz against the block dB | processor s per s of signal | synwave-iq2eti: identical frames / written | welle.io: services received |
 |---|---|---|---|---|---|
-| synwave-dabmod | 9.56 | -87.7 | 0.019 | 485 / 485 | 4 of 4 |
-| synwave-dabmod without FIR | 9.56 | -34.5 | 0.010 | 485 / 485 | 4 of 4 |
-| ODR-DabMod | 9.56 | -34.5 | 0.033 | 481 / 481 | 4 of 4 |
-| ODR-DabMod with its FIR | 9.56 | -89.3 | 0.064 | 473 / 473 | 4 of 4 |
+| synwave-dabmod | 9.56 | -87.7 | 0.023 | 485 / 485 | 4 of 4 |
+| synwave-dabmod without FIR | 9.56 | -34.5 | 0.013 | 485 / 485 | 4 of 4 |
+| ODR-DabMod | 9.56 | -34.5 | 0.039 | 481 / 481 | 4 of 4 |
+| ODR-DabMod with its FIR | 9.56 | -89.3 | 0.075 | 473 / 473 | 4 of 4 |
 
 ### Software receiver against dablin
 
@@ -131,10 +131,10 @@ One ensemble with four services; the difference is that between the sound of the
 
 | service | dablin s | receiver s | times real time | largest difference (LSB) | rms difference dB |
 |---|---|---|---|---|---|
-| LC | 11.98 | 0.19 | 62.6 | 0.5 | -86.9 |
-| Layer II | 11.98 | 0.37 | 32.6 | 0.5 | -87.0 |
-| HE-AAC | 11.98 | 0.26 | 46.9 | 0.5 | -86.9 |
-| HE-AAC v2 | 11.98 | 0.24 | 49.6 | 0.6 | -86.5 |
+| LC | 12.00 | 0.27 | 44.0 | 0.5 | -86.9 |
+| Layer II | 11.98 | 0.49 | 24.6 | 0.5 | -87.0 |
+| HE-AAC | 11.98 | 0.34 | 34.7 | 0.5 | -86.9 |
+| HE-AAC v2 | 11.98 | 0.33 | 35.7 | 0.6 | -86.5 |
 
 ### Demodulators on the same recordings
 
@@ -142,49 +142,49 @@ Frames of sub-channel data without a wrong byte / frames of the recording, of th
 
 | Case | synwave-iq2eti | dab2eti | eti-cmdline |
 |---|---|---|---|
-| clean | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 347/501 of 360, from 3.1 s |
-| snr5 | 210/501 of 477, from 0.1 s | 0/501 of 128 | 53/501 of 352, from 3.7 s |
-| snr6 | 456/501 of 477, from 0.1 s | nothing | 302/501 of 352, from 3.5 s |
-| snr7 | 477/501 of 477, from 0.1 s | 0/501 of 212 | 334/501 of 352, from 3.5 s |
-| snr8 | 477/501 of 477, from 0.1 s | 0/501 of 80 | 336/501 of 352, from 3.5 s |
-| snr9 | 477/501 of 477, from 0.1 s | 54/501 of 324, from 3.7 s | 339/501 of 352, from 3.1 s |
-| snr10 | 477/501 of 477, from 0.1 s | 312/501 of 340, from 3.6 s | 339/501 of 352, from 3.1 s |
-| snr12 | 477/501 of 477, from 0.1 s | 352/501 of 352, from 3.0 s | 339/501 of 352, from 3.1 s |
-| offset-190kHz | 477/501 of 477, from 0.1 s | nothing | nothing |
-| offset-100kHz | 477/501 of 477, from 0.1 s | nothing | nothing |
-| offset-35kHz | 477/501 of 477, from 0.1 s | nothing | 254/501 of 268, from 5.1 s |
-| offset-5kHz | 477/501 of 477, from 0.1 s | 320/501 of 320, from 3.8 s | 339/501 of 352, from 3.1 s |
-| offset+5kHz | 477/501 of 477, from 0.1 s | 340/501 of 340, from 3.3 s | 339/501 of 352, from 3.1 s |
-| offset+35kHz | 477/501 of 477, from 0.1 s | nothing | 339/501 of 352, from 3.1 s |
-| offset+100kHz | 477/501 of 477, from 0.1 s | nothing | nothing |
-| offset+190kHz | 477/501 of 477, from 0.1 s | nothing | nothing |
-| clock-100ppm | 473/501 of 473, from 0.1 s | 145/501 of 432, from 1.2 s | 342/501 of 360, from 3.1 s |
-| clock-50ppm | 473/501 of 473, from 0.1 s | 432/501 of 432, from 1.1 s | 346/501 of 360, from 3.1 s |
-| clock+50ppm | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 346/501 of 360, from 3.1 s |
-| clock+100ppm | 477/501 of 477, from 0.1 s | 422/501 of 432, from 1.1 s | 342/501 of 360, from 3.1 s |
-| echo_200us_-3dB | 477/501 of 477, from 0.1 s | 422/501 of 432, from 1.1 s | 340/501 of 360, from 3.1 s |
-| echo_equal_100us | 477/501 of 477, from 0.1 s | nothing | 152/501 of 360, from 3.5 s |
-| carrier_interferer | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 347/501 of 360, from 3.1 s |
-| full_multiplex | 481/501 of 481, from 0.0 s | 400/501 of 400, from 1.8 s | 345/501 of 356, from 3.0 s |
+| clean | 481/501 of 481, from 0.0 s | 428/501 of 428, from 1.2 s | 349/501 of 360, from 3.0 s |
+| snr5 | 226/501 of 481, from 0.0 s | 0/501 of 80 | 58/501 of 356, from 3.4 s |
+| snr6 | 465/501 of 481, from 0.0 s | 4/501 of 404, from 4.5 s | 306/501 of 356, from 3.4 s |
+| snr7 | 481/501 of 481, from 0.0 s | 0/501 of 72 | 339/501 of 356, from 3.4 s |
+| snr8 | 481/501 of 481, from 0.0 s | 332/501 of 364, from 2.7 s | 341/501 of 356, from 3.0 s |
+| snr9 | 481/501 of 481, from 0.0 s | 260/501 of 364, from 2.7 s | 343/501 of 356, from 3.0 s |
+| snr10 | 481/501 of 481, from 0.0 s | 363/501 of 364, from 2.7 s | 343/501 of 356, from 3.0 s |
+| snr12 | 481/501 of 481, from 0.0 s | nothing | 343/501 of 356, from 3.0 s |
+| offset-190kHz | 481/501 of 481, from 0.0 s | nothing | nothing |
+| offset-100kHz | 481/501 of 481, from 0.0 s | nothing | nothing |
+| offset-35kHz | 481/501 of 481, from 0.0 s | nothing | 175/501 of 188, from 7.0 s |
+| offset-5kHz | 481/501 of 481, from 0.0 s | 300/501 of 300, from 4.2 s | 259/501 of 272, from 5.0 s |
+| offset+5kHz | 481/501 of 481, from 0.0 s | 344/501 of 344, from 3.2 s | 343/501 of 356, from 3.0 s |
+| offset+35kHz | 481/501 of 481, from 0.0 s | nothing | 344/501 of 356, from 3.0 s |
+| offset+100kHz | 481/501 of 481, from 0.0 s | nothing | nothing |
+| offset+190kHz | 481/501 of 481, from 0.0 s | nothing | nothing |
+| clock-100ppm | 477/501 of 477, from 0.0 s | 147/501 of 436, from 1.0 s | 346/501 of 360, from 3.0 s |
+| clock-50ppm | 477/501 of 477, from 0.0 s | 436/501 of 436, from 1.0 s | 347/501 of 360, from 3.0 s |
+| clock+50ppm | 481/501 of 481, from 0.0 s | 436/501 of 436, from 1.0 s | 347/501 of 360, from 3.0 s |
+| clock+100ppm | 481/501 of 481, from 0.0 s | 421/501 of 436, from 1.0 s | 345/501 of 359, from 3.0 s |
+| echo_200us_-3dB | 481/501 of 481, from 0.0 s | 422/501 of 436, from 1.0 s | 344/501 of 360, from 3.0 s |
+| echo_equal_100us | 481/501 of 481, from 0.0 s | nothing | 148/501 of 360, from 3.4 s |
+| carrier_interferer | 481/501 of 481, from 0.0 s | 436/501 of 436, from 1.0 s | 347/501 of 360, from 3.0 s |
+| full_multiplex | 477/501 of 477, from 0.1 s | 364/501 of 364, from 2.7 s | 341/501 of 352, from 3.0 s |
 | eep0 | 477/501 of 477, from 0.1 s | 0/501 of 432 | 339/501 of 360, from 3.5 s |
 | eep1 | 473/501 of 473, from 0.1 s | 428/501 of 428, from 1.1 s | nothing |
-| eep2 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.0 s | nothing |
-| uep0 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 339/501 of 360, from 3.4 s |
-| uep1 | 481/501 of 481, from 0.0 s | 436/501 of 436, from 1.0 s | 0/501 of 399 |
-| uep2 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 339/501 of 360, from 3.4 s |
-| uep3 | 473/501 of 473, from 0.2 s | 428/501 of 428, from 1.1 s | 375/501 of 399, from 2.6 s |
-| uep4 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 379/501 of 399, from 2.5 s |
-| uep5 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 379/501 of 399, from 2.4 s |
-| uep6 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.0 s | 346/501 of 360, from 3.0 s |
+| eep2 | 481/501 of 481, from 0.0 s | 436/501 of 436, from 1.0 s | nothing |
+| uep0 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 339/501 of 359, from 3.5 s |
+| uep1 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | 0/501 of 399 |
+| uep2 | 473/501 of 473, from 0.2 s | 428/501 of 428, from 1.1 s | 375/501 of 399, from 2.6 s |
+| uep3 | 473/501 of 473, from 0.2 s | 428/501 of 428, from 1.1 s | 375/501 of 400, from 2.6 s |
+| uep4 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 379/501 of 399, from 2.4 s |
+| uep5 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 379/501 of 400, from 2.4 s |
+| uep6 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.0 s | 346/501 of 359, from 3.0 s |
 | uep7 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | 339/501 of 360, from 3.4 s |
-| uep8 | 473/501 of 473, from 0.2 s | 428/501 of 428, from 1.1 s | nothing |
-| uep9 | 477/501 of 477, from 0.0 s | 432/501 of 432, from 1.0 s | nothing |
-| mode2_clean | 481/501 of 481, from 0.1 s | mode I only | mode I only |
+| uep8 | 477/501 of 477, from 0.1 s | 432/501 of 432, from 1.1 s | nothing |
+| uep9 | 473/501 of 473, from 0.1 s | 428/501 of 428, from 1.1 s | nothing |
+| mode2_clean | 485/501 of 485, from 0.0 s | mode I only | mode I only |
 | mode3_clean | 484/500 of 484, from 0.0 s | mode I only | mode I only |
-| mode4_clean | 479/501 of 479, from 0.1 s | mode I only | mode I only |
-| mode2_noisy | 481/501 of 481, from 0.1 s | mode I only | mode I only |
+| mode4_clean | 483/501 of 483, from 0.0 s | mode I only | mode I only |
+| mode2_noisy | 485/501 of 485, from 0.0 s | mode I only | mode I only |
 | mode3_noisy | 484/500 of 484, from 0.0 s | mode I only | mode I only |
-| mode4_noisy | 479/501 of 479, from 0.1 s | mode I only | mode I only |
+| mode4_noisy | 483/501 of 483, from 0.0 s | mode I only | mode I only |
 
 ### Processor time of the demodulators
 
@@ -192,17 +192,17 @@ All cases of the table above.
 
 | Demodulator | Processor seconds for each second of signal |
 |---|---|
-| synwave-iq2eti | 0.051 |
-| dab2eti | 0.139 |
-| eti-cmdline | 0.656 |
+| synwave-iq2eti | 0.062 |
+| dab2eti | 0.182 |
+| eti-cmdline | 0.690 |
 
 ## Versions of the run
 
-- SYNWAVE-ENCODER `e972b0489372`
-- SYNWAVE-MUX `90cbc1b6281b`
-- SYNWAVE-RF `6338bf84a5d2`
-- SYNWAVE-RF-ANALYZER `205887304948`
-- SYNWAVE-TOOLS `ca079ed3347d`
+- SYNWAVE-ENCODER `34b994ddfa80`
+- SYNWAVE-MUX `4520a98b78fb`
+- SYNWAVE-RF `c44d62e06002`
+- SYNWAVE-RF-ANALYZER `44746c9a3b9e`
+- SYNWAVE-TOOLS `75f47f06fae9`
 - dablin 1.15.0-1build3
 - fdkaac 1.0.0-1build1
 - ffmpeg 7:6.1.1-3ubuntu5
