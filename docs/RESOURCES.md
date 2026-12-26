@@ -13,32 +13,16 @@ Each piece of SYNWAVE's DAB chain and the community program that does the same w
 
 | Processor | Piece | Function | Against | SYNWAVE | Community | Ratio | Instances | Cores saved |
 |---|---|---|---|---|---|---|---|---|
-| x86-64 | Audio encoder | DAB Layer II 128 kbit/s | ODR-AudioEnc | 0.0138 | 0.0097 | 1.43x | 128 | 0.533 |
-| ARM64 | Audio encoder | DAB Layer II 128 kbit/s | ODR-AudioEnc | 0.0118 | 0.0087 | 1.37x | 128 | 0.405 |
-| ARM64 | Audio encoder | DAB+ AAC LC 128 kbit/s | ODR-AudioEnc | 0.0122 | 0.0115 | 1.06x | 128 | 0.0853 |
-| x86-64 | Software receiver | Sound of one Layer II service from ETI | dablin | 0.0298 | 0.0022 | 13.77x | 1 | 0.0277 |
-| ARM64 | Software receiver | Sound of one Layer II service from ETI | dablin | 0.0265 | 0.0027 | 9.94x | 1 | 0.0238 |
-| x86-64 | Software receiver | Sound of one LC service from ETI | dablin | 0.0117 | 0.0063 | 1.84x | 1 | 0.0053 |
-| ARM64 | Software receiver | Sound of one LC service from ETI | dablin | 0.0098 | 0.0053 | 1.84x | 1 | 0.0045 |
-| ARM64 | Software receiver | Sound of one HE-AAC service from ETI | dablin | 0.0167 | 0.0133 | 1.25x | 1 | 0.0033 |
-| ARM64 | Software receiver | Sound of one HE-AAC v2 service from ETI | dablin | 0.0152 | 0.0122 | 1.25x | 1 | 0.0030 |
-| x86-64 | Software receiver | Sound of one HE-AAC service from ETI | dablin | 0.0178 | 0.0148 | 1.20x | 1 | 0.0030 |
-| x86-64 | Software receiver | Sound of one HE-AAC v2 service from ETI | dablin | 0.0165 | 0.0138 | 1.19x | 1 | 0.0027 |
+| ARM64 | Audio encoder | DAB Layer II 128 kbit/s | ODR-AudioEnc | 0.0118 | 0.0067 | 1.77x | 128 | 0.661 |
+| x86-64 | Audio encoder | DAB Layer II 128 kbit/s | ODR-AudioEnc | 0.0088 | 0.0067 | 1.32x | 128 | 0.277 |
+| ARM64 | Audio encoder | DAB+ AAC LC 128 kbit/s | ODR-AudioEnc | 0.0120 | 0.0100 | 1.20x | 128 | 0.256 |
 
 ## Behind in memory, by what fixing it gains
 
 | Processor | Piece | Function | Against | SYNWAVE | Community | Ratio | Instances | MB saved |
 |---|---|---|---|---|---|---|---|---|
-| x86-64 | Software receiver | Sound of one HE-AAC service from ETI | dablin | 34.7 | 8.5 | 4.06x | 1 | 26.2 |
-| x86-64 | Software receiver | Sound of one HE-AAC v2 service from ETI | dablin | 34.8 | 8.6 | 4.03x | 1 | 26.1 |
-| x86-64 | Software receiver | Sound of one LC service from ETI | dablin | 34.6 | 8.5 | 4.06x | 1 | 26.1 |
-| x86-64 | Software receiver | Sound of one Layer II service from ETI | dablin | 34.6 | 8.6 | 4.03x | 1 | 26.0 |
-| ARM64 | Software receiver | Sound of one Layer II service from ETI | dablin | 33.1 | 7.4 | 4.47x | 1 | 25.7 |
-| ARM64 | Software receiver | Sound of one LC service from ETI | dablin | 33.0 | 7.4 | 4.49x | 1 | 25.7 |
-| ARM64 | Software receiver | Sound of one HE-AAC service from ETI | dablin | 33.2 | 7.5 | 4.42x | 1 | 25.7 |
-| ARM64 | Software receiver | Sound of one HE-AAC v2 service from ETI | dablin | 33.2 | 7.6 | 4.40x | 1 | 25.6 |
-| x86-64 | Stream analyzer | Read five minutes of ETI with 32 services | etisnoop | 13.6 | 4.7 | 2.87x | 1 | 8.9 |
-| ARM64 | Stream analyzer | Read five minutes of ETI with 32 services | etisnoop | 12.8 | 4.2 | 3.03x | 1 | 8.6 |
+| x86-64 | Stream analyzer | Read five minutes of ETI with 32 services | etisnoop | 12.6 | 4.9 | 2.59x | 1 | 7.7 |
+| ARM64 | Stream analyzer | Read five minutes of ETI with 32 services | etisnoop | 11.7 | 4.2 | 2.77x | 1 | 7.5 |
 
 ## Figures on ARM64
 
@@ -46,36 +30,36 @@ Neoverse-N2, 4 logical processors.
 
 | Piece | Function | Program | CPU s per s of signal | Most cores at once | Memory held MB | Memory peak MB | SYNWAVE / this: CPU | SYNWAVE / this: memory |
 |---|---|---|---|---|---|---|---|---|
-| Multiplexer | ETI of a multiplex, 4 services | synwave-muxd | 0.00047 | 1.01 | 4.3 | 4.3 | - | - |
-|  |  | ODR-DabMux | 0.00065 | 1.03 | 11.3 | 12.4 | 0.72x | 0.38x |
-| Multiplexer | ETI of a multiplex, 32 services | synwave-muxd | 0.0014 | 1.03 | 5.2 | 5.2 | - | - |
-|  |  | ODR-DabMux | 0.0017 | 1.05 | 11.7 | 12.9 | 0.80x | 0.44x |
-| Modulator | ETI to I/Q at 2.048 MS/s, without FIR filter | synwave-dabmod | 0.0095 | 0.98 | 6.5 | 6.5 | - | - |
-|  |  | ODR-DabMod | 0.0912 | 1.38 | 15.4 | 30.4 | 0.10x | 0.42x |
-| Modulator | ETI to I/Q at 2.048 MS/s, with FIR filter | synwave-dabmod | 0.0353 | 1.01 | 9.5 | 11.0 | - | - |
-|  |  | ODR-DabMod | 0.152 | 1.44 | 37.0 | 37.0 | 0.23x | 0.26x |
-| Audio encoder | DAB+ AAC LC 128 kbit/s | synwave-encoderd | 0.0122 | 0.99 | 8.1 | 8.2 | - | - |
-|  |  | ODR-AudioEnc | 0.0115 | 0.06 | 11.0 | 12.5 | 1.06x | 0.74x |
-| Audio encoder | DAB+ HE-AAC 64 kbit/s | synwave-encoderd | 0.0090 | 1.00 | 7.4 | 7.5 | - | - |
-|  |  | ODR-AudioEnc | 0.0132 | 0.08 | 11.0 | 12.6 | 0.68x | 0.67x |
-| Audio encoder | DAB+ HE-AAC v2 32 kbit/s | synwave-encoderd | 0.0077 | 1.00 | 8.6 | 8.7 | - | - |
-|  |  | ODR-AudioEnc | 0.0093 | 0.06 | 11.0 | 12.5 | 0.82x | 0.78x |
-| Audio encoder | DAB Layer II 128 kbit/s | synwave-encoderd | 0.0118 | 0.99 | 6.3 | 6.3 | - | - |
-|  |  | ODR-AudioEnc | 0.0087 | 0.04 | 10.1 | 11.7 | 1.37x | 0.62x |
-| Programme data | AAC LC 128 kbit/s with dynamic label and slideshow | synwave-encoderd with PAD | 0.0123 | 1.00 | 8.1 | 8.2 | - | - |
-|  |  | ODR-AudioEnc + ODR-PadEnc | 0.0153 | 0.08 | 23.9 | 23.9 | 0.80x | 0.34x |
-| Stream analyzer | Read five minutes of ETI with 32 services | synwave inspector (Python) | 0.0031 | 1.00 | 12.8 | 13.0 | - | - |
-|  |  | etisnoop | 0.0102 | 1.03 | 4.2 | 4.3 | 0.30x | 3.03x |
-| Software receiver | Sound of one LC service from ETI | synwave receiver (Python) | 0.0098 | 1.00 | 33.0 | 33.1 | - | - |
-|  |  | dablin | 0.0053 | 0.04 | 7.4 | 8.9 | 1.84x | 4.49x |
-| Software receiver | Sound of one Layer II service from ETI | synwave receiver (Python) | 0.0265 | 1.02 | 33.1 | 33.1 | - | - |
-|  |  | dablin | 0.0027 | 0.04 | 7.4 | 8.8 | 9.94x | 4.47x |
-| Software receiver | Sound of one HE-AAC service from ETI | synwave receiver (Python) | 0.0167 | 1.01 | 33.2 | 33.2 | - | - |
-|  |  | dablin | 0.0133 | 0.02 | 7.5 | 8.9 | 1.25x | 4.42x |
-| Software receiver | Sound of one HE-AAC v2 service from ETI | synwave receiver (Python) | 0.0152 | 0.99 | 33.2 | 33.2 | - | - |
-|  |  | dablin | 0.0122 | 0.04 | 7.6 | 9.0 | 1.25x | 4.40x |
-| Demodulator | I/Q recording to ETI, clean signal | synwave-iq2eti | 0.0523 | 1.03 | 12.4 | 12.4 | - | - |
-|  |  | eti-cmdline | 0.0963 | 0.12 | 25.9 | 26.1 | 0.54x | 0.48x |
+| Multiplexer | ETI of a multiplex, 4 services | synwave-muxd | 0.00047 | 1.02 | 4.3 | 4.3 | - | - |
+|  |  | ODR-DabMux | 0.00065 | 1.03 | 11.4 | 12.6 | 0.72x | 0.38x |
+| Multiplexer | ETI of a multiplex, 32 services | synwave-muxd | 0.0014 | 1.02 | 5.2 | 5.2 | - | - |
+|  |  | ODR-DabMux | 0.0017 | 1.05 | 11.8 | 13.1 | 0.80x | 0.44x |
+| Modulator | ETI to I/Q at 2.048 MS/s, without FIR filter | synwave-dabmod | 0.0093 | 0.98 | 6.5 | 6.5 | - | - |
+|  |  | ODR-DabMod | 0.0907 | 1.37 | 15.4 | 29.5 | 0.10x | 0.42x |
+| Modulator | ETI to I/Q at 2.048 MS/s, with FIR filter | synwave-dabmod | 0.0350 | 1.03 | 9.5 | 11.0 | - | - |
+|  |  | ODR-DabMod | 0.151 | 1.45 | 37.0 | 37.0 | 0.23x | 0.26x |
+| Audio encoder | DAB+ AAC LC 128 kbit/s | synwave-encoderd | 0.0120 | 0.99 | 8.1 | 8.2 | - | - |
+|  |  | ODR-AudioEnc | 0.0100 | 0.04 | 11.0 | 12.7 | 1.20x | 0.73x |
+| Audio encoder | DAB+ HE-AAC 64 kbit/s | synwave-encoderd | 0.0090 | 1.00 | 7.3 | 7.5 | - | - |
+|  |  | ODR-AudioEnc | 0.0120 | 0.08 | 11.1 | 12.7 | 0.75x | 0.66x |
+| Audio encoder | DAB+ HE-AAC v2 32 kbit/s | synwave-encoderd | 0.0075 | 0.98 | 8.6 | 8.7 | - | - |
+|  |  | ODR-AudioEnc | 0.0083 | 0.06 | 11.1 | 12.8 | 0.90x | 0.78x |
+| Audio encoder | DAB Layer II 128 kbit/s | synwave-encoderd | 0.0118 | 1.00 | 6.2 | 6.3 | - | - |
+|  |  | ODR-AudioEnc | 0.0067 | 0.04 | 10.2 | 11.8 | 1.77x | 0.61x |
+| Programme data | AAC LC 128 kbit/s with dynamic label and slideshow | synwave-encoderd with PAD | 0.0122 | 1.00 | 8.1 | 8.2 | - | - |
+|  |  | ODR-AudioEnc + ODR-PadEnc | 0.0117 | 0.06 | 24.0 | 24.0 | 1.04x | 0.34x |
+| Stream analyzer | Read five minutes of ETI with 32 services | synwave inspector (Python) | 0.0030 | 0.99 | 11.7 | 12.0 | - | - |
+|  |  | etisnoop | 0.0101 | 1.02 | 4.2 | 4.3 | 0.30x | 2.77x |
+| Software receiver | Sound of one LC service from ETI | synwave-rx | 0.0035 | 1.00 | 2.3 | 2.3 | - | - |
+|  |  | dablin | 0.0050 | 0.02 | 7.4 | 8.8 | 0.70x | 0.31x |
+| Software receiver | Sound of one Layer II service from ETI | synwave-rx | 0.00067 | 0.80 | 1.9 | 1.9 | - | - |
+|  |  | dablin | 0.0025 | 0.04 | 7.4 | 8.9 | 0.27x | 0.26x |
+| Software receiver | Sound of one HE-AAC service from ETI | synwave-rx | 0.0112 | 0.99 | 2.4 | 2.4 | - | - |
+|  |  | dablin | 0.0128 | 0.02 | 7.5 | 9.0 | 0.87x | 0.32x |
+| Software receiver | Sound of one HE-AAC v2 service from ETI | synwave-rx | 0.0102 | 1.00 | 2.4 | 2.4 | - | - |
+|  |  | dablin | 0.0115 | 0.02 | 7.5 | 8.9 | 0.88x | 0.32x |
+| Demodulator | I/Q recording to ETI, clean signal | synwave-iq2eti | 0.0517 | 1.02 | 12.4 | 12.4 | - | - |
+|  |  | eti-cmdline | 0.0885 | 0.12 | 25.9 | 26.1 | 0.58x | 0.48x |
 
 - Modulator, ETI to I/Q at 2.048 MS/s, with FIR filter: each with its own default filter.
 - Programme data, AAC LC 128 kbit/s with dynamic label and slideshow: two processes against one; the slide is small and sent as it is.
@@ -88,45 +72,45 @@ Neoverse-N2, 4 logical processors.
 
 Could not be measured:
 
-- Demodulator: I/Q recording to ETI, clean signal: dab2eti: dab2eti: only 0 of 2500 frames came out right: {'dab2eti': {'rss_peak_kb': 15072, 'cpu_s': 4.35}}
+- Demodulator: I/Q recording to ETI, clean signal: dab2eti: dab2eti: only 0 of 2500 frames came out right: {'dab2eti': {'rss_peak_kb': 15084, 'cpu_s': 4.27}}
 
 ## Figures on x86-64
 
-AMD EPYC 7763 64-Core Processor, 4 logical processors.
+Intel(R) Xeon(R) 6975P-C, 4 logical processors.
 
 | Piece | Function | Program | CPU s per s of signal | Most cores at once | Memory held MB | Memory peak MB | SYNWAVE / this: CPU | SYNWAVE / this: memory |
 |---|---|---|---|---|---|---|---|---|
-| Multiplexer | ETI of a multiplex, 4 services | synwave-muxd | 0.00052 | 1.03 | 5.0 | 5.0 | - | - |
-|  |  | ODR-DabMux | 0.00082 | 1.03 | 12.3 | 12.7 | 0.63x | 0.40x |
-| Multiplexer | ETI of a multiplex, 32 services | synwave-muxd | 0.0015 | 1.03 | 5.8 | 5.8 | - | - |
-|  |  | ODR-DabMux | 0.0022 | 1.07 | 12.9 | 13.5 | 0.65x | 0.45x |
-| Modulator | ETI to I/Q at 2.048 MS/s, without FIR filter | synwave-dabmod | 0.0087 | 1.00 | 6.9 | 6.9 | - | - |
-|  |  | ODR-DabMod | 0.0220 | 1.42 | 28.6 | 28.7 | 0.39x | 0.24x |
-| Modulator | ETI to I/Q at 2.048 MS/s, with FIR filter | synwave-dabmod | 0.0183 | 1.02 | 9.8 | 11.3 | - | - |
-|  |  | ODR-DabMod | 0.0548 | 1.65 | 37.5 | 37.5 | 0.33x | 0.26x |
-| Audio encoder | DAB+ AAC LC 128 kbit/s | synwave-encoderd | 0.0147 | 0.99 | 8.8 | 8.9 | - | - |
-|  |  | ODR-AudioEnc | 0.0168 | 0.06 | 12.4 | 13.3 | 0.87x | 0.71x |
-| Audio encoder | DAB+ HE-AAC 64 kbit/s | synwave-encoderd | 0.0105 | 0.98 | 8.0 | 8.1 | - | - |
-|  |  | ODR-AudioEnc | 0.0182 | 0.10 | 12.3 | 13.1 | 0.58x | 0.65x |
-| Audio encoder | DAB+ HE-AAC v2 32 kbit/s | synwave-encoderd | 0.0068 | 1.00 | 9.3 | 9.4 | - | - |
-|  |  | ODR-AudioEnc | 0.0107 | 0.08 | 12.4 | 13.2 | 0.64x | 0.75x |
-| Audio encoder | DAB Layer II 128 kbit/s | synwave-encoderd | 0.0138 | 0.99 | 6.9 | 6.9 | - | - |
-|  |  | ODR-AudioEnc | 0.0097 | 0.06 | 11.4 | 12.4 | 1.43x | 0.61x |
-| Programme data | AAC LC 128 kbit/s with dynamic label and slideshow | synwave-encoderd with PAD | 0.0145 | 0.99 | 8.8 | 8.9 | - | - |
-|  |  | ODR-AudioEnc + ODR-PadEnc | 0.0190 | 0.08 | 26.5 | 26.5 | 0.76x | 0.33x |
-| Stream analyzer | Read five minutes of ETI with 32 services | synwave inspector (Python) | 0.0041 | 1.02 | 13.6 | 13.9 | - | - |
-|  |  | etisnoop | 0.0107 | 1.02 | 4.7 | 4.9 | 0.38x | 2.87x |
-| Software receiver | Sound of one LC service from ETI | synwave receiver (Python) | 0.0117 | 1.00 | 34.6 | 34.6 | - | - |
-|  |  | dablin | 0.0063 | 0.04 | 8.5 | 9.2 | 1.84x | 4.06x |
-| Software receiver | Sound of one Layer II service from ETI | synwave receiver (Python) | 0.0298 | 1.03 | 34.6 | 34.6 | - | - |
-|  |  | dablin | 0.0022 | 0.04 | 8.6 | 9.4 | 13.77x | 4.03x |
-| Software receiver | Sound of one HE-AAC service from ETI | synwave receiver (Python) | 0.0178 | 1.02 | 34.7 | 34.7 | - | - |
-|  |  | dablin | 0.0148 | 0.04 | 8.5 | 9.3 | 1.20x | 4.06x |
-| Software receiver | Sound of one HE-AAC v2 service from ETI | synwave receiver (Python) | 0.0165 | 1.00 | 34.8 | 34.8 | - | - |
-|  |  | dablin | 0.0138 | 0.02 | 8.6 | 9.5 | 1.19x | 4.03x |
-| Demodulator | I/Q recording to ETI, clean signal | synwave-iq2eti | 0.0557 | 1.02 | 12.8 | 12.9 | - | - |
-|  |  | dab2eti | 0.131 | 0.18 | 17.5 | 17.6 | 0.43x | 0.73x |
-|  |  | eti-cmdline | 0.124 | 0.16 | 26.5 | 26.5 | 0.45x | 0.48x |
+| Multiplexer | ETI of a multiplex, 4 services | synwave-muxd | 0.00048 | 1.01 | 5.1 | 5.1 | - | - |
+|  |  | ODR-DabMux | 0.00055 | 1.03 | 12.6 | 13.2 | 0.86x | 0.40x |
+| Multiplexer | ETI of a multiplex, 32 services | synwave-muxd | 0.0014 | 1.03 | 6.0 | 6.0 | - | - |
+|  |  | ODR-DabMux | 0.0014 | 1.05 | 13.0 | 13.7 | 0.98x | 0.46x |
+| Modulator | ETI to I/Q at 2.048 MS/s, without FIR filter | synwave-dabmod | 0.0073 | 0.98 | 7.0 | 7.0 | - | - |
+|  |  | ODR-DabMod | 0.0210 | 1.33 | 30.1 | 30.1 | 0.35x | 0.23x |
+| Modulator | ETI to I/Q at 2.048 MS/s, with FIR filter | synwave-dabmod | 0.0165 | 1.00 | 10.1 | 11.5 | - | - |
+|  |  | ODR-DabMod | 0.0372 | 1.99 | 37.6 | 37.6 | 0.44x | 0.27x |
+| Audio encoder | DAB+ AAC LC 128 kbit/s | synwave-encoderd | 0.0113 | 0.99 | 8.9 | 9.0 | - | - |
+|  |  | ODR-AudioEnc | 0.0120 | 0.06 | 12.4 | 13.2 | 0.94x | 0.72x |
+| Audio encoder | DAB+ HE-AAC 64 kbit/s | synwave-encoderd | 0.0077 | 0.98 | 8.2 | 8.4 | - | - |
+|  |  | ODR-AudioEnc | 0.0128 | 0.08 | 12.4 | 13.5 | 0.60x | 0.66x |
+| Audio encoder | DAB+ HE-AAC v2 32 kbit/s | synwave-encoderd | 0.0055 | 0.97 | 9.4 | 9.5 | - | - |
+|  |  | ODR-AudioEnc | 0.0077 | 0.06 | 12.5 | 13.4 | 0.72x | 0.76x |
+| Audio encoder | DAB Layer II 128 kbit/s | synwave-encoderd | 0.0088 | 1.00 | 7.1 | 7.1 | - | - |
+|  |  | ODR-AudioEnc | 0.0067 | 0.04 | 11.6 | 12.6 | 1.32x | 0.61x |
+| Programme data | AAC LC 128 kbit/s with dynamic label and slideshow | synwave-encoderd with PAD | 0.0115 | 1.00 | 9.0 | 9.1 | - | - |
+|  |  | ODR-AudioEnc + ODR-PadEnc | 0.0138 | 0.08 | 27.3 | 27.3 | 0.83x | 0.33x |
+| Stream analyzer | Read five minutes of ETI with 32 services | synwave inspector (Python) | 0.0026 | 1.00 | 12.6 | 13.0 | - | - |
+|  |  | etisnoop | 0.0077 | 1.02 | 4.9 | 5.0 | 0.34x | 2.59x |
+| Software receiver | Sound of one LC service from ETI | synwave-rx | 0.0025 | 0.94 | 2.9 | 2.9 | - | - |
+|  |  | dablin | 0.0040 | 0.04 | 8.6 | 9.5 | 0.62x | 0.33x |
+| Software receiver | Sound of one Layer II service from ETI | synwave-rx | 0.00067 | 1.00 | 2.5 | 2.6 | - | - |
+|  |  | dablin | 0.0028 | 0.04 | 8.7 | 9.7 | 0.24x | 0.29x |
+| Software receiver | Sound of one HE-AAC service from ETI | synwave-rx | 0.0063 | 0.97 | 3.0 | 3.0 | - | - |
+|  |  | dablin | 0.0082 | 0.04 | 8.7 | 9.4 | 0.78x | 0.34x |
+| Software receiver | Sound of one HE-AAC v2 service from ETI | synwave-rx | 0.0058 | 0.97 | 3.1 | 3.1 | - | - |
+|  |  | dablin | 0.0080 | 0.04 | 8.7 | 9.5 | 0.73x | 0.35x |
+| Demodulator | I/Q recording to ETI, clean signal | synwave-iq2eti | 0.0455 | 1.01 | 12.9 | 12.9 | - | - |
+|  |  | dab2eti | 0.102 | 0.14 | 17.8 | 17.9 | 0.45x | 0.73x |
+|  |  | eti-cmdline | 0.105 | 0.14 | 26.6 | 26.8 | 0.43x | 0.49x |
 
 - Modulator, ETI to I/Q at 2.048 MS/s, with FIR filter: each with its own default filter.
 - Programme data, AAC LC 128 kbit/s with dynamic label and slideshow: two processes against one; the slide is small and sent as it is.
@@ -143,7 +127,7 @@ AMD EPYC 7763 64-Core Processor, 4 logical processors.
 - SYNWAVE-MUX `09217615d188`
 - SYNWAVE-RF `6338bf84a5d2`
 - SYNWAVE-RF-ANALYZER `6ba1da1fd4f0`
-- SYNWAVE-TOOLS `aa0b8fd2dfbc`
+- SYNWAVE-TOOLS `1f1bb11e8a34`
 - dablin 1.15.0-1build3
 - fdkaac 1.0.0-1build1
 - ffmpeg 7:6.1.1-3ubuntu5
